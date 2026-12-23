@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "build": "python -m compileall -q server.py seai_import.py && node --check js/app.js"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30"
+  }
+}

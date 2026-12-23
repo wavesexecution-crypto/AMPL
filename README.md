@@ -1,3 +1,5 @@
+**AMPL Shareholding Dashboard** — [Python dashboard, SEAI and Neon setup](benpose/README.md)
+
 # AJAX — AI-to-Developer Communication Bridge
 
 AJAX lets **ChatGPT** (planner/evaluator) and **OpenCode** (executor) exchange

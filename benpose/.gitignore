@@ -1,0 +1,16 @@
+uploads/
+*.xlsx
+*.xls
+*.csv
+*.zip
+*.sqlite*
+*.db
+*.json
+!package*.json
+.neon
+*.dump
+*.bak
+*.txt
+!requirements.txt
+!*-LICENSE.txt
+!*-OFL.txt
