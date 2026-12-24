@@ -398,7 +398,7 @@ float snoise(vec3 v) {
     let last=-Infinity;
     function draw(now){
       if(!canvas.isConnected||gl.isContextLost()){gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.getExtension("WEBGL_lose_context")?.loseContext();return;}
-      if(last===-Infinity||(!reduced.matches&&now-last>=32)){gl.uniform1f(time,now*.0045+index*6);gl.drawArrays(gl.TRIANGLES,0,3);last=now;}
+      if(last===-Infinity||(!reduced.matches&&now-last>=32)){gl.uniform1f(time,now*.000225+index*6);gl.drawArrays(gl.TRIANGLES,0,3);last=now;}
       requestAnimationFrame(draw);
     }
     requestAnimationFrame(draw);

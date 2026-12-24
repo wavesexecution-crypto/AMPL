@@ -1096,11 +1096,11 @@ html:has(#name-dialog:modal){scrollbar-gutter:auto}
   position:absolute;inset:0 0 0 auto;width:62%;height:100%;z-index:-1;pointer-events:none;
   opacity:.76;mask-image:linear-gradient(90deg,transparent,#000 78%);
   background:linear-gradient(125deg,#008981,#d5fff6,#009d95,#ddfffb) 0 50% / 300% 300%;
-  animation:wave-drift 5s ease-in-out infinite alternate;
+  animation:wave-drift 100s ease-in-out infinite alternate;
 }
 .tile-wave:not(.fallback){animation:none}
-.position-card:nth-child(2) .tile-wave.fallback{animation:wave-rise 3s ease-in-out infinite alternate}
-.position-card:nth-child(3) .tile-wave.fallback{animation:wave-turn 7s linear infinite}
+.position-card:nth-child(2) .tile-wave.fallback{animation:wave-rise 60s ease-in-out infinite alternate}
+.position-card:nth-child(3) .tile-wave.fallback{animation:wave-turn 140s linear infinite}
 @keyframes wave-rise{from{background-position:50% 100%}to{background-position:50% 0}}
 @keyframes wave-turn{
   0%,100%{background-position:0 50%}
