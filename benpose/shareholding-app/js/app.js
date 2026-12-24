@@ -2137,8 +2137,9 @@ float snoise(vec3 v) {
           return;
         }
         regMap = L.map("region-map", {zoomSnap:0.25, zoomControl:false}).setView([21.5, 79.5], 4);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "© OpenStreetMap contributors", maxZoom: 10
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          referrerPolicy: "strict-origin", maxZoom: 10,
+          attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>'
         }).addTo(regMap);
         L.control.zoom({position:"topright"}).addTo(regMap);
         regLayer = L.featureGroup().addTo(regMap);
