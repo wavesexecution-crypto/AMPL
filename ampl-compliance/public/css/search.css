@@ -1,0 +1,33 @@
+#library{max-width:1500px;margin:auto;color:#104641}
+#library header,#library form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#library p,#library small{color:#506e69;font-size:13px;line-height:1.6}
+#library [hidden]{display:none}
+#library form{margin:20px 0}
+#library input,#library select{border:1px solid #bcd8d3;border-radius:9px;background:white;color:inherit;padding:13px;font:inherit;min-width:0}
+#library input{flex:1}
+#library form button{height:46px;padding:0 26px}
+#library .panes{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px}
+#library .card{min-height:340px;overflow-wrap:anywhere}
+#matches{max-height:56vh;overflow:auto}
+#matches button{background:white;display:grid;text-align:left;gap:6px;color:inherit;width:100%;border:0;border-top:1px solid #e2eeeb;padding:16px 12px;cursor:pointer;font:inherit;overflow-wrap:anywhere}
+#matches button:hover,#matches [aria-pressed=true]{background:#ecf8f5;box-shadow:inset 3px 0 #008678}
+#reader a{float:right;color:#00766d;font-size:13px}
+#reader iframe{border:0;width:100%;height:62vh;margin-top:16px}
+#reader article{white-space:pre-wrap;padding:28px;background:#f5faf9;line-height:1.9;border-radius:8px}
+@media(max-width:799px){#library .panes{grid-template-columns:100%}#library form,#library header{flex-wrap:wrap}#library input{flex-basis:100%}#library .card{min-height:0}#reader{scroll-margin-top:120px}}
+body>main{position:relative;z-index:1}
+#file-types{display:flex;background:#e7f2f1;padding:4px;border-radius:10px;gap:2px}
+#library #file-types button{height:38px;padding:0 12px;font:600 13px Inter,sans-serif;color:#345d59;background:none;border:none;border-radius:7px;cursor:pointer}
+#library #file-types button:hover{background:#d6ebe8}
+#library #file-types button[aria-pressed=true]{background:white;color:#006f65;box-shadow:0 1px 4px #104c4426}
+@media(max-width:940px){#library form{flex-wrap:wrap}#library form input{flex:1 1 0;width:0}#file-types{order:3;width:100%}#library #file-types button{flex:auto;font-size:12px;padding:0 2px}#library form>.btn{padding:0 12px}}
+
+#reader .file-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-top:12px}
+#reader .file-actions a{float:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;text-decoration:none;padding:9px 14px;border-radius:7px;line-height:20px}
+#reader .file-actions .open-preview{color:#00685f;background:#f4fbfa;box-shadow:inset 0 0 0 1px #74bdb5;transition:background .15s,box-shadow .15s}
+#reader .file-actions .open-preview:hover{background:#dff4f0;box-shadow:inset 0 0 0 1px #00877b}
+#reader .file-actions .open-preview:active{background:#ccebe6}
+#reader .file-actions a:focus-visible{outline:2px solid #007b72;outline-offset:3px}
+#reader .file-actions .original{background:#007b72;color:white}
+#reader .file-actions .original:hover{background:#005e57}
+#reader h3{overflow-wrap:anywhere}

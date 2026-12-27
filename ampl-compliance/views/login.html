@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in | AMPL Compliance</title><link rel="stylesheet" href="/assets/vendor/inter.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top left,#c9e9e5,transparent 58%),radial-gradient(ellipse at bottom right,#d9eeea,transparent 60%),#f9fcfc;font:14px Inter,Arial;color:#103d3b}
+main{width:min(100%,420px);background:white;border:1px solid #d6e8e5;border-radius:20px;padding:clamp(22px,5vw,38px);box-shadow:0 18px 60px #0b544719}
+header{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:650;color:#006962}img{width:34px}h1{font-size:28px;letter-spacing:-1px;margin:28px 0 18px}
+nav{display:flex;background:#edf5f4;border-radius:10px;padding:4px;margin-bottom:22px}button,input{font:inherit;border-radius:8px;border:0;width:100%;padding:13px;cursor:pointer}button{font-weight:600;background:transparent;color:#446663}nav button{padding:10px 5px}
+[aria-pressed=true]{background:white;color:#00766d;box-shadow:0 1px 5px #16504920}
+label{display:block;font-weight:550;margin:16px 0 7px;font-size:13px}input{cursor:text;border:1px solid #bdd7d3;color:#123b39}input:focus-visible,button:focus-visible{outline:2px solid #00877a;outline-offset:2px}
+p{line-height:1.55;color:#496965}#submit{background:#00857b;color:white;margin-top:20px}#submit:hover{background:#006861}#extra{font-size:13px;color:#007268}#error{color:#a33b2e;margin-bottom:0}p:empty{display:none}
+</style></head><body><main><header><img src="/assets/ampl-favicon-green.png" alt="">AMPL Compliance</header>
+<h1>Sign in</h1><nav><button id="employee" aria-pressed="true">Employee</button><button id="admin" aria-pressed="false">Administrator</button></nav>
+<form><p id="hint"></p><div id="fields"></div><button id="submit">Continue</button></form><button id="extra"></button><p id="error" role="alert"></p>
+<script>
+const $=id=>document.getElementById(id)
+let mode,ticket
+function show(next){
+ mode=next
+ const admin=['admin','setup'].includes(mode)
+ $('admin').setAttribute('aria-pressed',admin)
+ $('employee').setAttribute('aria-pressed',!admin)
+ $('error').textContent=''
+ $('extra').hidden=mode==='employee'
+ $('extra').textContent=mode==='admin'?'Set or reset password':admin?'Back to sign in':'Use another email or request a new code'
+ $('extra').onclick=()=>show(mode==='admin'?'setup':admin?'admin':'employee')
+ $('hint').textContent=admin?'Aditya V Kanoria'+(mode==='setup'?' · Use the private code from the dashboard operator to choose your password.':''):mode==='code'?'Enter the six-digit code sent to your work email. It expires in five minutes.':'Use your work email to receive a one-time code.'
+ $('fields').innerHTML=''
+ function field(id,title,type,auto){
+  const label=document.createElement('label'),input=document.createElement('input')
+  label.htmlFor=id;label.textContent=title
+  Object.assign(input,{id,name:id,type,required:true,autocomplete:auto})
+  if(id==='code'){input.inputMode='numeric';input.pattern='[0-9]{6}'}
+  if(id==='label')input.maxLength=70
+  if(type==='password'&&id!=='setup'){input.minLength=12;input.maxLength=256}
+  $('fields').append(label,input)
+ }
+ if(admin){
+  if(mode==='setup')field('setup','Setup code','password','off')
+  field('password',mode==='setup'?'New password (12+ characters)':'Password','password',mode==='setup'?'new-password':'current-password')
+  if(mode==='setup')field('confirm','Confirm password','password','new-password')
+ }else if(mode==='code')field('code','Verification code','text','one-time-code')
+ else{field('label','Full name','text','name');field('email','Work email','email','email')}
+ $('submit').textContent=({employee:'Send code',code:'Verify and sign in',admin:'Sign in',setup:'Save password and sign in'})[mode]
+}
+$('admin').onclick=()=>show('admin')
+$('employee').onclick=()=>show('employee')
+show('employee')
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const data=Object.fromEntries(new FormData(e.target))
+ if(mode==='setup'&&data.confirm!==data.password){$('error').textContent='Passwords do not match.';return}
+ delete data.confirm
+ data.name=mode==='code'?'employee':'admin'
+ if(mode==='code')data.ticket=ticket
+ document.querySelectorAll('button').forEach(b=>b.disabled=true)
+ $('error').textContent=''
+ try{
+  const response=await fetch(mode==='employee'?'/api/code':'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  const r=await response.json()
+  if(r.error)$('error').textContent=r.error
+  else if(r.ticket){ticket=r.ticket;show('code')}
+  else if(r.pending){show('employee');$('hint').textContent='Email verified. Ask Aditya V Kanoria to approve your request, then sign in again.'}
+  else {sessionStorage.clear();location.replace(r.home)}
+ }catch{$('error').textContent='Could not reach the sign-in service.'}
+ finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+</script></main></body></html>
