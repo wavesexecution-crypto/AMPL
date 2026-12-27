@@ -6,11 +6,11 @@
     ['Within 48 hrs','Due soon','#eabe18'],
     ['Upcoming','On track','#22a36a']
   ]
-  const ranges=['1+ days past due','0 days left','1–2 days left','3+ days left']
+  const ranges=['1+ days past due','0 days left','1 to 2 days left','3+ days left']
   const legend=document.querySelector('.day-key')
   if(legend) levels.forEach(([label],i)=>{
     const entry=document.createElement('span')
-    entry.textContent=label+' · '+ranges[i]
+    entry.textContent=label+' \u00b7 '+ranges[i]
     legend.append(entry)
   })
   const read=()=>JSON.parse(localStorage.getItem(key)||'{}')
