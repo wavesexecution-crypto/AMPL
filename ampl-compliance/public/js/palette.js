@@ -6,6 +6,13 @@
     ['Within 48 hrs','Due soon','#eabe18'],
     ['Upcoming','On track','#22a36a']
   ]
+  const ranges=['1+ days past due','0 days left','1–2 days left','3+ days left']
+  const legend=document.querySelector('.day-key')
+  if(legend) levels.forEach(([label],i)=>{
+    const entry=document.createElement('span')
+    entry.textContent=label+' · '+ranges[i]
+    legend.append(entry)
+  })
   const read=()=>JSON.parse(localStorage.getItem(key)||'{}')
   const style=document.createElement('style')
   document.head.append(style)
@@ -14,6 +21,7 @@
   function paint(values,commit=true){
     const css=levels.map(([label,state,base],i)=>{
       const color=/^#[0-9a-f]{6}$/i.test(values[state])?values[state]:base
+      if(legend && commit) legend.children[i].style.setProperty('--dot',color)
       if(toggle) {
         if(commit) toggle.querySelectorAll('i')[i].style.background=color
         if(!commit || !panel.matches(':popover-open')){
@@ -39,10 +47,10 @@
   if(toggle){
     let draft={}
     const rows=panel.querySelector('section')
-    levels.forEach(([label,state])=>{
+    levels.forEach(([label,state],index)=>{
       toggle.querySelector('span').append(document.createElement('i'))
       const row=document.createElement('div')
-      row.innerHTML=`<button class="colour-row" aria-expanded="false" aria-controls="choices-${state.replace(' ','-')}"><i></i>${label}<code></code></button><div hidden class="choices" id="choices-${state.replace(' ','-')}"><div class="editor"><div class="hex-line"><i></i><span>Custom colour</span><input class="hex" aria-label="${label} hex code" maxlength="7" spellcheck="false"></div>${['Hue','Saturation','Lightness'].map((name,i)=>`<label>${name}<input type="range" max="${i?100:360}" step="0.1"></label>`).join('')}</div></div>`
+      row.innerHTML=`<button class="colour-row" aria-expanded="false" aria-controls="choices-${state.replace(' ','-')}"><i></i><span>${label}<small>${ranges[index]}</small></span><code></code></button><div hidden class="choices" id="choices-${state.replace(' ','-')}"><div class="editor"><div class="hex-line"><i></i><span>Custom colour</span><input class="hex" aria-label="${label} hex code" maxlength="7" spellcheck="false"></div>${['Hue','Saturation','Lightness'].map((name,i)=>`<label>${name}<input type="range" max="${i?100:360}" step="0.1"></label>`).join('')}</div></div>`
       rows.append(row)
       const choices=row.lastChild
       const head=row.firstChild

@@ -1,0 +1,14 @@
+.company-bar,.day-key{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.company-bar button{display:flex;align-items:center;gap:8px;border:1px solid #cce3df;border-radius:9px;background:#fff;color:#225651;padding:7px 10px;font:550 13px Inter,sans-serif;cursor:pointer}
+.company-bar button span{background:#edf6f4;border-radius:8px;font-size:12px;padding:3px 6px}
+.company-bar button:hover{border-color:#008579}
+.company-bar button[aria-pressed=true]{background:#00796e;color:white;border-color:#00796e}
+.company-bar button[aria-pressed=true] span{background:#ffffff26}
+.company-menu{font:500 12px Inter,sans-serif;color:#116660;background:#f3f9f8;border:1px solid #d2e7e4;border-radius:6px;padding:4px 7px;max-width:100%;cursor:pointer;display:block;margin-top:5px}
+#add-task .company-menu{font-size:14px;padding:10px;margin:0;width:100%}
+.day-key{gap:8px 21px;font:500 13px Inter,sans-serif;color:#355e59}
+.day-key span{display:flex;gap:6px;align-items:center}
+.day-key span:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--dot)}
+.colour-row span{text-align:left}
+.colour-row small{display:block;font:400 11px Inter,sans-serif;color:#526d69;margin-top:3px}
+@media(max-width:600px){.company-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.company-bar button{justify-content:space-between;text-align:left;font-size:12px;padding:7px;min-height:46px}}

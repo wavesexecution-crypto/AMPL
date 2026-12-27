@@ -1,6 +1,12 @@
 const key = 'ampl-compliance-tasks'
 function refresh() {
-  const tasks = loadCalendarTasks()
+  const all = loadCalendarTasks()
+  const groups = document.querySelector('#groups')
+  if (groups.dataset.snapshot !== JSON.stringify(all.map(taskCompany)) || groups.querySelector('[aria-pressed=true]')?.firstChild.textContent !== companyFilter) {
+    groups.dataset.snapshot = JSON.stringify(all.map(taskCompany))
+    groups.replaceChildren(companyBar(all, refresh))
+  }
+  const tasks = all.filter(matchesCompany)
   const today = new Date()
   const day = 86400000
   const midnight = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())
@@ -16,7 +22,7 @@ function refresh() {
   ].join('   ·   ')
   const records = document.querySelector('#records')
   records.innerHTML = '<div class="record"><span>Task</span><span>Status</span><span>Expected date</span><span>Due date</span><span>Overdue by</span></div>'
-  if (!tasks.length) records.textContent = 'No tasks saved in this browser yet.'
+  if (!tasks.length) records.textContent = 'No tasks for this selection.'
   tasks.sort((a,b)=>Number(a.done)-Number(b.done) || (a.due||'9999').localeCompare(b.due||'9999'))
   for (const t of tasks) {
     const row = document.createElement('div')
@@ -25,6 +31,12 @@ function refresh() {
     const [name,status,expected,date,overdue] = row.children
     name.textContent = t.name
     calendarDetails(name,t)
+    if (t.company) {
+      const company = document.createElement('small')
+      company.className = 'calendar-meta'
+      company.textContent = taskCompany(t)
+      name.append(company)
+    }
     status.textContent = t.done ? 'Completed' : (t.taken ?? t.owner) ? 'In progress' : 'Unassigned'
     if (!t.done) status.classList.add((t.taken ?? t.owner) ? 'active-task' : 'waiting')
     const due = Date.parse(t.due)

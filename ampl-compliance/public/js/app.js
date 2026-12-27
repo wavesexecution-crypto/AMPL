@@ -106,6 +106,7 @@ function showTasks() {
     section.querySelector('ul').before(columns)
     el('#view').append(section)
   }
+  el('.tasks').prepend(companyBar(tasks, showTasks))
   el('#filing').onclick=e=>{
     const button=e.target.closest('button')
     if(!button || button.textContent===filing) return
@@ -123,6 +124,10 @@ function showTasks() {
   }
   const form = el('#add-task')
   const popup = el('#task-dialog')
+  const company = companyMenu(companyFilter, 'Company')
+  const companyLabel = document.createElement('label')
+  companyLabel.append('Company', company)
+  form.querySelector('section').before(companyLabel)
   let due, month
   const format = date => date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
   function choose(day) {
@@ -169,6 +174,9 @@ function showTasks() {
     form.querySelector('[type=submit]').textContent = current ? 'Save date' : 'Add task'
     form.elements.task.readOnly = !!current
     form.reset()
+    companyLabel.hidden = !!current
+    companyLabel.style.display = current ? 'none' : 'grid'
+    company.value = companies.includes(companyFilter) ? companyFilter : ''
     due = null
     month = new Date()
     month.setDate(1)
@@ -200,7 +208,7 @@ function showTasks() {
       return
     }
     const deadline = [due.getFullYear(),String(due.getMonth()+1).padStart(2,'0'),String(due.getDate()).padStart(2,'0')].join('-')
-    if (editing === null) tasks.push({name, due:deadline, done:false})
+    if (editing === null) tasks.push({name, company:company.value, due:deadline, done:false})
     else tasks[editing].due = deadline
     popup.close()
     save()
@@ -208,6 +216,7 @@ function showTasks() {
     else el('[data-task-index="' + editing + '"] .deadline')?.focus()
   }
   tasks.forEach((task,index) => {
+    if (!matchesCompany(task)) return
     if (!task.taken && !task.done && ((filing!=='All filings' && task.frequency!==filing) || (period==='Needs date' ? !!task.due : !range.includes(task.due)))) return
     const row = document.createElement('li')
     row.innerHTML = '<label><input type="checkbox"><span></span></label><button class="claim" type="button">Take over</button><button class="deadline" type="button" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg></button><button class="remove" type="button">Remove</button>'
@@ -272,6 +281,18 @@ function showTasks() {
       claim.className = 'release-task'
       row.querySelector('.unassigned-title').append(claim)
     }
+    const assignment = companyMenu(task.company, 'Company for '+task.name)
+    assignment.onchange = () => {
+      task.company = assignment.value
+      save()
+    }
+    if (task.done) {
+      const wrapper = document.createElement('div')
+      const label = row.querySelector('label')
+      label.replaceWith(wrapper)
+      wrapper.append(label, assignment)
+    }
+    else taskText.append(assignment)
     row.dataset.taskIndex = index
     if (task.done) { claim.remove(); date.remove() }
     el(task.done ? '#completed' : task.taken ? '#taken' : '#task-list').append(row)
