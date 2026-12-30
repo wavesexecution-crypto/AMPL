@@ -84,7 +84,7 @@ button:disabled{opacity:.45;transform:none;box-shadow:none;cursor:not-allowed}
 .user-meta>span{font-size:11px;color:#537570}
 .user-chip:hover .user-meta span{color:var(--plum-deep);text-decoration:underline}
 
-main{padding:22px var(--gutter) 60px;width:100%;min-width:0;max-width:1360px;margin:0 auto;
+main{padding:22px var(--gutter) 60px;width:100%;min-width:0;
   background:radial-gradient(ellipse at 8% 0%,rgba(2,141,130,.11),transparent 34rem),radial-gradient(ellipse at 96% 4%,rgba(0,105,105,.085),transparent 30rem)}
 .top{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin:4px 0 16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
