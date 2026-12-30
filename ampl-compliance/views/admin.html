@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administrator · AMPL Compliance</title>
+  <link rel="stylesheet" href="assets/vendor/inter.css">
+  <link rel="stylesheet" href="css/styles.css?v=lists-6">
+  <link rel="icon" type="image/png" href="assets/ampl-favicon-green.png">
+<style>html,body{height:auto;overflow-y:auto;min-height:100vh}
+body{overflow:visible}
+body>.topbar{position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;background:white}
+.admin-mode{position:relative;white-space:nowrap;display:grid;gap:2px;text-align:center;color:#104641;font-size:14px}.admin-mode small{color:#53736e;font-size:12px}
+#records{scroll-margin-top:100px}
+@media(max-width:540px){.admin-mode{font-size:11px!important;padding:6px!important}.topbar .mast-report{display:none}}
+.state{background:#e4f6f1;color:#006a60;border-radius:20px;padding:6px 12px;font-size:13px}
+main{width:94%;margin:32px auto;color:#103f40}
+main h1{font-size:24px;margin:0 0 9px}
+#summary{color:#526d69;font-size:14px;margin-bottom:22px}
+.record{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,14%) minmax(110px,15%) minmax(104px,14%) minmax(90px,12%);align-items:center;gap:8px;padding:16px 12px;border-bottom:1px solid #e4eeeb;font-size:14px;overflow-wrap:anywhere}
+.record:first-child{background:#eef7f5;font-weight:600;border-radius:8px;font-size:13px}
+.state{justify-self:start}
+.waiting{background:#f1f3f5;color:#52606c}
+.active-task{background:#e4f1fc;color:#24567b}
+.late{color:#ac392b;font-weight:600}
+@media(min-width:761px){.record>:not(:first-child){justify-self:center;text-align:center;white-space:nowrap}}
+@media(max-width:760px){
+.record{grid-template-columns:1fr 1fr;padding:16px 0;gap:12px}
+.record:first-child{display:none}
+.record strong{grid-column:1/-1}
+.record [data-label]::before{content:attr(data-label);display:block;font:500 12px Inter,sans-serif;color:#526d69;margin-bottom:4px}
+}
+@media(min-width:761px){body>.topbar #nav{position:absolute;left:50%;transform:translateX(-50%)}} [hidden]{display:none!important}
+@media(max-width:760px){body>.topbar{flex-wrap:wrap}body>.topbar #nav{position:static;transform:none;order:3;flex:0 0 100%;display:flex;justify-content:center}}
+.record[data-state="On track"]{--mark:#22a36a;--tone:#13734b;--tint:#e7f7ee}
+.record[data-state="Due soon"]{--mark:#eabe18;--tone:#805d00;--tint:#fff2b9}
+.record[data-state="Due today"]{--mark:#df5147;--tone:#af302a;--tint:#ffebe9}
+.record strong,.record:first-child span:first-child{padding-left:10px;border-left:3px solid var(--mark,transparent)}
+.record[data-state] time[data-label="Due date"]{color:var(--tone);background:var(--tint);border-radius:9px;padding:8px 4px;min-width:100px;text-align:center}
+.record[data-state="Overdue"]{--mark:#000;--tone:#fff;--tint:#000}
+.record[data-state="Overdue"] .late{color:#000}
+.record[data-state="Overdue"] time[data-label="Due date"]::before{color:#fff}
+.calendar-meta,.calendar-trigger{display:block;font-size:12px;font-weight:400;line-height:1.5;margin-top:4px;color:#506c69}
+.calendar-trigger{color:#855400}
+#calendar-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;font-size:13px;color:#365c58}
+#calendar-filter select{border:1px solid #bfd8d5;border-radius:7px;padding:7px;color:#145851;background:white;font:inherit}
+#calendar-filter small{font-size:12px}
+#taken .unassigned-title>span{min-width:0}
+#period{flex-wrap:wrap}
+.cycle-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#315e59;font-size:13px}
+.cycle-bar select{border:1px solid #c1dcd7;background:white;border-radius:7px;font:600 13px Inter,sans-serif;color:#006c62;padding:6px}
+.cycle-bar span{font-size:12px}
+</style><link rel="stylesheet" href="css/search.css?v=toggle21"><link rel="stylesheet" href="/css/companies.css"><script src="/js/companies.js"></script></head>
+<body>
+<header class="topbar">
+        <canvas class="topbar-glyph-canvas" id="topbar-glyph-canvas" aria-hidden="true"></canvas>
+        <div class="mast">
+          <a class="mast-logo" href="#overview" aria-label="AMPL Capital overview"></a>
+          <div class="mast-report"><span>Today</span><strong id="side-foot-date">—</strong></div>
+        </div>
+        <nav id="nav" aria-label="Dashboard sections">
+          <a href="#overview" data-page="overview" class="active"><span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg></span><span class="dock-label">Home</span></a>
+          <a href="#documents" data-page="documents"><span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></span><span class="dock-label">Search</span></a>
+        </nav><span class="admin-mode"><strong>Aditya V Kanoria</strong><small>Administrator</small></span></header>
+<main><div id="home-panel"><h1>Current task status</h1><div id="summary" aria-live="polite"></div>
+<div id="groups"></div><div class="day-key" aria-label="Priority colours"></div><section class="card" id="records"></section></div><div id="view" hidden></div></main>
+<script src="js/calendar.js?v=year31"></script><script src="js/annual.js"></script><script src="js/urgency.js"></script>
+<script src="js/glyph-topbar.js"></script>
+<script src="js/search.js?v=live33"></script>
+<script src="js/admin.js?v=group1"></script><script src="js/palette.js?v=group1"></script></body></html>

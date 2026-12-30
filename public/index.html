@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJAX — Command</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="wordmark">AJAX</span>
+    <span class="subtitle">command</span>
+  </div>
+  <div class="connection">
+    <span id="ajaxStatus" class="pill pill-unknown">AJAX: …</span>
+    <span id="opencodeStatus" class="pill pill-unknown">OpenCode: …</span>
+    <button id="notifyToggle" type="button" class="toggle-off" aria-pressed="false">Notifications off</button>
+    <form id="tokenForm" class="token-form">
+      <input id="tokenInput" type="password" placeholder="API token" autocomplete="off" aria-label="API token">
+      <button type="submit">Connect</button>
+    </form>
+    <span id="roleLabel" class="hint"></span>
+  </div>
+</header>
+
+<main>
+  <!-- 1 · Currently active task: one progress bar, honest estimate. -->
+  <section id="activeProgress" class="active-progress" aria-live="polite">
+    <p class="muted">Connecting…</p>
+  </section>
+
+  <!-- 2 · New task: one prominent goal box. Options stay tucked away. -->
+  <section class="new-task">
+    <form id="createTaskForm">
+      <label class="goal-label" for="taskGoal">New task</label>
+      <textarea id="taskGoal" rows="3" placeholder="Describe the goal…  (Ctrl+Enter to run)" aria-label="Task goal"></textarea>
+      <div class="goal-row">
+        <span id="newTaskStatus" class="hint" role="status"></span>
+        <button type="submit" class="primary" id="createTaskBtn">Run task</button>
+      </div>
+      <details class="options">
+        <summary>Options — workspace, model, attempts</summary>
+        <div class="options-body">
+          <label>Title (optional)<input id="taskTitle" maxlength="200" placeholder="defaults to the first line of the goal"></label>
+          <label>Workspace (absolute path)<input id="taskWorkspace" placeholder="omit = OpenCode workspace default"></label>
+          <div class="row">
+            <label>Agent (optional)<input id="taskAgent" placeholder="omit = configured default"></label>
+            <label>Model ID (optional)<input id="taskModelId" placeholder="omit = configured default"></label>
+            <label>Provider ID<input id="taskModelProvider" placeholder="e.g. anthropic"></label>
+          </div>
+          <div class="row">
+            <label>Max attempts<input id="taskMaxAttempts" type="number" min="1" max="10" value="3"></label>
+            <label>Timeout (minutes)<input id="taskTimeoutMin" type="number" min="1" max="120" value="30"></label>
+          </div>
+          <p class="hint">Blank model/agent/workspace values are omitted, so the server-configured defaults apply.</p>
+        </div>
+      </details>
+    </form>
+  </section>
+
+  <!-- 3 · Compact task history. Details open only when a task is selected. -->
+  <section class="tasks">
+    <div class="tasks-head">
+      <h2>Tasks</h2>
+      <span id="taskCounts" class="hint"></span>
+    </div>
+    <div id="taskList" class="task-list"></div>
+  </section>
+
+  <section class="panel" id="detailPanel" hidden>
+    <div class="detail-head">
+      <h2>Task detail</h2>
+      <button id="detailCloseBtn" type="button">Hide details</button>
+    </div>
+    <div id="taskDetail"></div>
+    <h3>Follow-up instruction</h3>
+    <textarea id="followUpText" rows="3" placeholder="Next instruction for the same OpenCode session…"></textarea>
+    <div class="row buttons">
+      <button id="followUpBtn" class="primary" type="button">Send instruction</button>
+      <button id="retryBtn" type="button">Retry</button>
+      <button id="cancelBtn" type="button">Cancel</button>
+      <button id="interruptBtn" type="button">Interrupt session</button>
+      <button id="deleteBtn" type="button" class="danger">Delete</button>
+    </div>
+    <h3>Result</h3>
+    <pre id="taskResult" class="result-box">—</pre>
+    <h3>History</h3>
+    <div id="taskHistory" class="history"></div>
+    <h3>Live events</h3>
+    <div id="taskEvents" class="history events"></div>
+    <h3>Workspace files</h3>
+    <p class="hint">Permitted roots: <span id="fileRoots"></span></p>
+    <div class="inline-form">
+      <input id="filePathInput" value=".">
+      <button id="fileListBtn" type="button">List</button>
+    </div>
+    <div id="fileList"></div>
+    <pre id="fileContent" class="result-box" hidden></pre>
+  </section>
+
+  <!-- Everything else the bridge offers, one disclosure deep. -->
+  <details class="console-details">
+    <summary>Console — OpenCode sessions &amp; audit log</summary>
+    <section class="panel">
+      <h3>OpenCode sessions</h3>
+      <div id="sessionsList" class="muted">Connect with a token to load sessions.</div>
+      <form id="createSessionForm" class="inline-form">
+        <input id="sessionTitle" placeholder="New session title">
+        <input id="sessionWorkspace" placeholder="Workspace (optional)">
+        <button type="submit">New session</button>
+      </form>
+      <div id="sessionActions" hidden>
+        <p class="hint">Selected session: <code id="selectedSessionId"></code></p>
+        <div class="inline-form">
+          <input id="sessionPromptText" placeholder="Prompt this session directly…">
+          <button id="sessionPromptBtn" type="button">Send prompt</button>
+          <button id="sessionInterruptBtn" type="button">Interrupt</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="auditPanel" hidden>
+      <h3>Audit log (admin)</h3>
+      <div id="auditList"></div>
+    </section>
+  </details>
+
+  <p id="notifyStatus" class="hint notify-status" role="status"></p>
+</main>
+
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
