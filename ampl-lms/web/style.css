@@ -58,17 +58,20 @@ button:disabled{opacity:.45;transform:none;box-shadow:none;cursor:not-allowed}
 #topnav{display:flex;justify-content:center;align-items:center;height:56px;min-width:0}
 #topnav button{position:relative;width:clamp(3.1rem,4.6vw,5rem);height:100%;min-height:0;display:flex;align-items:center;justify-content:center;border:0;background:none;box-shadow:none;padding:0;border-radius:0;color:var(--navy);flex:none}
 #topnav button:hover{transform:none;background:none;box-shadow:none;color:var(--plum)}
-#topnav .ico{display:grid;place-items:center;width:38px;height:38px;pointer-events:none;border-radius:11px;background:transparent;transition:transform .3s var(--ease-spring),background .22s var(--ease),box-shadow .22s var(--ease)}
-#topnav button:is(:hover,:focus-visible) .ico{transform:translateY(-3px);background:var(--plum-soft);box-shadow:0 6px 14px -8px rgba(0,79,79,.45)}
-#topnav button:active .ico{transform:translateY(-1px)}
+/* Dock hover, tuned for smoothness: a long decelerating ease on the way in
+   (Apple's easeOutQuint feel), a quicker settle on the way out, transform/
+   opacity only, and the label timed to arrive just after the lift. */
+#topnav .ico{display:grid;place-items:center;width:38px;height:38px;pointer-events:none;border-radius:11px;background:transparent;will-change:transform;transform:translate3d(0,0,0);transition:transform .28s cubic-bezier(.4,0,.55,1),background .3s cubic-bezier(.4,0,.55,1),box-shadow .3s cubic-bezier(.4,0,.55,1)}
+#topnav button:is(:hover,:focus-visible) .ico{transform:translate3d(0,-3px,0);background:var(--plum-soft);box-shadow:0 6px 14px -8px rgba(0,79,79,.45);transition:transform .55s cubic-bezier(.22,1,.36,1),background .45s cubic-bezier(.22,1,.36,1),box-shadow .45s cubic-bezier(.22,1,.36,1)}
+#topnav button:active .ico{transform:translate3d(0,-1px,0);transition-duration:.12s}
 #topnav button[aria-current=page] .ico{background:var(--plum-soft)}
-#topnav svg{width:25px;height:25px;display:block;transition:color .2s var(--ease)}
+#topnav svg{width:25px;height:25px;display:block;transition:color .35s cubic-bezier(.22,1,.36,1),stroke-width .35s cubic-bezier(.22,1,.36,1)}
 #topnav button[aria-current=page]{background:none;box-shadow:none}
 #topnav button[aria-current=page] svg{color:var(--plum);stroke-width:2.5}
 .dock-label{font-size:12px;font-weight:500;white-space:nowrap;pointer-events:none}
 @media (min-width:841px) and (hover:hover){
- .dock-label{position:absolute;top:calc(50% + 19px);left:50%;transform:translateX(-50%);color:var(--navy);line-height:14px;opacity:0;filter:blur(5px);transition:opacity .2s ease,filter .24s ease}
- #topnav button:is(:hover,:focus-visible) .dock-label{opacity:1;filter:blur(0);transition-delay:.06s}
+ .dock-label{position:absolute;top:calc(50% + 19px);left:50%;transform:translate3d(-50%,3px,0);color:var(--navy);line-height:14px;opacity:0;filter:blur(5px);transition:opacity .18s cubic-bezier(.4,0,.55,1),filter .2s cubic-bezier(.4,0,.55,1),transform .2s cubic-bezier(.4,0,.55,1)}
+ #topnav button:is(:hover,:focus-visible) .dock-label{opacity:1;filter:blur(0);transform:translate3d(-50%,0,0);transition:opacity .4s cubic-bezier(.22,1,.36,1) .07s,filter .45s cubic-bezier(.22,1,.36,1) .07s,transform .5s cubic-bezier(.22,1,.36,1) .07s}
 }
 #topnav button:is(:hover,:focus-visible){color:var(--plum)}
 #topnav button:is(:hover,:focus-visible) svg{stroke-width:2.1}
