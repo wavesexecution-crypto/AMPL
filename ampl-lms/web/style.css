@@ -58,8 +58,11 @@ button:disabled{opacity:.45;transform:none;box-shadow:none;cursor:not-allowed}
 #topnav{display:flex;justify-content:center;align-items:center;height:56px;min-width:0}
 #topnav button{position:relative;width:clamp(3.1rem,4.6vw,5rem);height:100%;min-height:0;display:flex;align-items:center;justify-content:center;border:0;background:none;box-shadow:none;padding:0;border-radius:0;color:var(--navy);flex:none}
 #topnav button:hover{transform:none;background:none;box-shadow:none;color:var(--plum)}
-#topnav .ico{display:grid;place-items:center;width:38px;height:38px;pointer-events:none}
-#topnav svg{width:25px;height:25px;display:block}
+#topnav .ico{display:grid;place-items:center;width:38px;height:38px;pointer-events:none;border-radius:11px;background:transparent;transition:transform .3s var(--ease-spring),background .22s var(--ease),box-shadow .22s var(--ease)}
+#topnav button:is(:hover,:focus-visible) .ico{transform:translateY(-3px);background:var(--plum-soft);box-shadow:0 6px 14px -8px rgba(0,79,79,.45)}
+#topnav button:active .ico{transform:translateY(-1px)}
+#topnav button[aria-current=page] .ico{background:var(--plum-soft)}
+#topnav svg{width:25px;height:25px;display:block;transition:color .2s var(--ease)}
 #topnav button[aria-current=page]{background:none;box-shadow:none}
 #topnav button[aria-current=page] svg{color:var(--plum);stroke-width:2.5}
 .dock-label{font-size:12px;font-weight:500;white-space:nowrap;pointer-events:none}
