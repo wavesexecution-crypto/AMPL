@@ -1,0 +1,100 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>{{modules[k]}} | AMPL Accounts</title><link rel=stylesheet href="/static/assets/vendor/inter.css"><link rel=stylesheet href="/static/css/benpos.css"><link rel=icon href="/static/assets/ampl-favicon-green.png"><link rel=stylesheet href="/static/app.css"><script defer src="/static/glyph-topbar.js"></script><script defer src="/static/app.js"></script>
+{% macro token() %}<input type=hidden name=token value="{{session.token}}">{% endmacro %}
+{% macro owners(val) %}<label>Assigned to<select name=owner>{% for u in staff %}<option value="{{u}}" {{'selected' if u==val}}>{{u|display_name}}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro field(x,type='text',val='',req=false) %}<label>{{x|capitalize if x==x|lower else x}}<input type="{{type}}" name="{{x}}" value="{{val}}" {{'required' if req}}></label>{% endmacro %}
+<body><div class="app"><div class="main">
+<header class="topbar"><canvas class="topbar-glyph-canvas" id="topbar-glyph-canvas" aria-hidden="true"></canvas>
+<div class="mast"><a class="mast-logo" href="{{link(k=0,scope=None)}}" aria-label="AMPL Capital overview"></a><div class="mast-report"><span>Accounts</span><strong>{{hi|ind}}</strong></div></div>
+<nav id="nav" aria-label="Accounts sections">
+{% set icons = ['M3 10l9-7 9 7v11h-6v-7H9v7H3Z', 'M3 3v18h18M8 16v-5m5 5V5m5 11V8', 'M9 5H4v16h16V5h-5M9 3h6v4H9ZM8 14l3 3 6-6', 'M4 20L20 4M7 4h13v13', 'M20 4L4 20M17 20H4V7', 'M3 5h7l2 3h9v12H3Z', 'M2 5h20v14H2ZM2 6l10 8 10-8', 'M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16m-12 5 3 3 5-5', 'M12 2l8 4v6q0 6-8 10-8-4-8-10V6ZM9 12l2 2 4-5', 'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2'] %}
+{% for m in modules %}{% set j=loop.index0 %}{% if can(j) %}<a class="{{'active' if j==k}}" href="{{link(k=j,scope=None)}}" aria-label="{{m}}" {% if k==j %}aria-current="page"{% endif %}><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{{icons[j]}}"/></svg></span><span class="dock-label">{{m}}</span></a>{% endif %}{% endfor %}
+</nav><form method=post action=/logout>{{token()}}<button class="user-chip"><span class="avatar">{{g.u[0]}}</span><span class="user-meta"><b>{{g.u|display_name}}</b><span>Sign out</span></span></button></form></header>
+<main class="content" id="view"><div class="heading"><h1>{{ws.titles[k]}}</h1><div class="mode">{% if k in (0,1) and g.e!='All' and (can(1) or can(1,'summary')) %}<a class="btn" href="{{url_for('bank_page',e=g.e,fy=fy,quarter=q)}}">Bank MIS</a>{% endif %}{% if g.e!='All' and can(1,'create') %}<a class="btn primary" href="{{url_for('centre',e=g.e)}}">Import Centre</a>{% endif %}<a class="btn" href="{{link(skeleton=none if args.get('skeleton') else 1)}}">{{'View synthetic demo' if args.get('skeleton') else 'View blank layout'}}</a> <small>{{'Layout preview' if args.get('skeleton') else 'Synthetic data'}}</small></div></div>
+{% for msg in get_flashed_messages() %}<p role=status>{{msg}}</p>{% endfor %}
+<form class="panel card"><input type=hidden name=k value="{{k}}">{% if invoice_scope %}<input type=hidden name=scope value="{{invoice_scope}}">{% endif %}
+<label>Entity<select name=e>{% for e in entities+(['All'] if can(0,'consolidate') else []) %}<option {{'selected' if g.e==e}}>{{e}}</option>{% endfor %}</select></label>
+{% if k!=9 %}<label>FY start · Apr<input name=fy type=number min=1900 max=9998 value="{{fy}}"></label>
+<label>Quarter<select name=q>{% for n in range(5) %}<option value="{{n}}" {{'selected' if q==n}}>{{'Q'~n if n else 'Full year'}}</option>{% endfor %}</select></label>
+{% for x,t in [('m','month'),('from','date'),('to','date')] %}<label>{{'Month' if x=='m' else x|title}}<input type="{{t}}" name="{{x}}" value="{{args.get(x,'')}}"></label>{% endfor %}{% endif %}<button class="btn primary">Apply</button><a class="btn" href="{{link(fy=none,m=none,q=none,from=none,to=none)}}">Reset</a></form>
+{% if k!=9 %}<p>{{lo|ind}} to {{hi|ind}} · By record date · Custom dates override month, then quarter</p>{% endif %}
+{% if bank_totals and not args.get('skeleton') %}
+<div class="desk card"><div class=line><h3>Verified bank MIS · selected period</h3><small>{{bank_totals.pending}} awaiting review</small></div>
+<div class=bands>{% for label,key in [('Cash received','cash_in'),('Cash paid','cash_out'),('Net cash flow','net_cash')] %}<div>{{label}}<strong>₹{{bank_totals[key]|money}}</strong></div>{% endfor %}</div>
+<p>Excludes pending entries, transfers and voids. Accounting profit requires a validated P&amp;L.</p></div>
+{% endif %}
+{% if args.get('skeleton') %}
+{% include "skeleton.html" %}
+{% elif not k %}
+{% if can(1) and rows|selectattr('state','eq','Published')|list %}
+<div class="desk card"><div class=line><h3>Published ledger · selected period</h3><a class="btn small" href="{{link(k=1)}}">View MIS →</a></div>
+<div class=bands>{% for name,value in ledgerTotals.items() %}<div>{{name}}<strong>₹{{value|money}}</strong></div>{% endfor %}<div>Net result<strong>₹{{(ledgerTotals.Income-ledgerTotals.Expense)|money}}</strong></div><div>Net cash flow<strong>₹{{(ledgerTotals['Cash in']-ledgerTotals['Cash out'])|money}}</strong></div></div></div>
+<h3>Invoice and settlement summary</h3>{% endif %}
+<section class="overview-metrics"><div class="overview-metric-row overview-primary-row">{% for label in ['Revenue','Expenses','Net result','Cash balance','Payables','Receivables'] %}{% set target={'Payables':3,'Receivables':4,'Expenses':3,'Revenue':4}.get(label) %}
+{% if label in ['Revenue','Expenses'] %}
+{% set expense = label=='Expenses' %}
+<article class="overview-stat-card revenue-pair">
+<div class="stat-label">{{label}}</div>
+<div class="revenue-sources">
+{% for title,amount,note,module in [('Zoho Books',metrics[label],'Approved purchases · demo' if expense else 'Approved sales · demo',target),('MIS',(bank_totals['cash_out' if expense else 'cash_in'] if bank_totals else ledgerTotals['Cash out' if expense else 'Cash in']),('Verified bank outflow' if expense else 'Verified bank inflow') if bank_totals else ('Ledger cash outflow' if expense else 'Ledger cash inflow'),1)] %}
+{% set accessible=g.e!='All' and can(module) %}
+{% if accessible %}<a href="{{url_for('bank_page',e=g.e,fy=fy,quarter=q) if module==1 and bank_totals else link(k=module,scope='approved' if module==target else none)}}" aria-label="{{'View '~label~' invoices' if module==target else ('View MIS cash outflow' if expense else 'View MIS cash flow')}}">{% else %}<div>{% endif %}
+<span>{{title}}{{' ↗' if accessible}}</span><strong>&#8377;{{amount|money}}</strong><div class="stat-note">{{note}}</div>
+{% if accessible %}</a>{% else %}</div>{% endif %}
+{% endfor %}
+</div></article>
+{% else %}
+{% if target and g.e!='All' and can(target) %}
+<a class="overview-stat-card invoice-link" href="{{link(k=target,scope='open' if loop.index>4 else 'approved')}}" aria-label="View {{label}} invoices">
+{% else %}<article class="overview-stat-card">{% endif %}<div class="stat-row"><div class="stat-body"><div class="stat-label">{{label}}</div><strong class="stat-value">₹{{metrics[label]|money}}</strong><div class="stat-note">{{['Approved sales','Approved purchases','Revenue less expenses','Recorded cash movements','Outstanding to vendors','Due from customers'][loop.index0]}}</div></div></div>{% if target and g.e!='All' and can(target) %}</a>{% else %}</article>{% endif %}{% endif %}{% endfor %}</div></section>
+<p>Zoho Books uses demo invoices. MIS uses verified bank rows when present, otherwise published ledger entries. Net result uses approved invoice totals after tax and TDS. Cash starts at zero and includes recorded settlements through the end date.</p>
+<div class=split><article class="card"><h3>Monthly net result</h3>{% for m,v in trend|dictsort %}<div class=line>{{m}} <meter min=0 max="{{trend.values()|map('abs')|max or 1}}" value="{{v|abs}}"></meter> ₹{{v|money}}</div>{% else %}No approved invoices{% endfor %}</article>
+<article class="card"><h3>Work queue</h3>{% for j in [2,6,7,8] %}<div class=line>{{modules[j]}} · open <b>{{rows|selectattr('kind','eq',j)|selectattr('open')|list|length}}</b></div>{% endfor %}
+<div class=line>Awaiting approval <b>{{rows|selectattr('state','eq','Submitted')|list|length}}</b></div><div class=line>Overdue invoices <b>{{rows|selectattr('kind','in',[3,4])|selectattr('late')|list|length}}</b></div></article></div>
+{% if can(0,'lock') %}<details><summary>Period controls</summary><form method=post>{{token()}}{{field('month','month','',true)}}<button name=action value=Lock>Lock</button><label>Reopening reason<input name=reason></label><button name=action value="Reopen period">Reopen period</button>Locked months {% for l in locks %}{{l.month}} {% endfor %}</form></details>{% endif %}
+{% if g.e!='All' %}<h3>Open deadlines</h3>{% for r in rows|selectattr('open')|sort(attribute='due') %}<div class=line><a href="{{link(k=r.kind)}}">{{modules[r.kind]}} · {{r.title}}</a> {{r.owner|display_name}} · {{r.due|ind}}</div>{% endfor %}{% endif %}
+{% elif k==9 %}<article class="card">{% for r in history %}<details><summary>{{r.stamp}} UTC · {{r.user|display_name}} · #{{r.id or ''}} {{r.action}}</summary>{{r.snapshot}}</details>{% else %}No activity{% endfor %}</article>
+{% else %}
+{% if k==1 %}
+<section class="financial-summary" aria-label="Published financial results">
+{% for title,plus,minus in [('Published P&L','Income','Expense'),('Net cash flow','Cash in','Cash out')] %}
+<article class="card">
+<span>{{title}}</span>
+<strong>&#8377;{{(ledgerTotals[plus]-ledgerTotals[minus])|money}}</strong>
+<dl>{% for key in (plus,minus) %}<div><dt>{{key}}</dt><dd>&#8377;{{ledgerTotals[key]|money}}</dd></div>{% endfor %}</dl>
+</article>
+{% endfor %}
+</section>
+{% endif %}
+{% if invoice_scope %}
+<div class="line"><strong>{{'Outstanding balance' if invoice_scope=='open' else 'Approved invoice total'}} · ₹{{invoice_total|money}} · {{rows|length}} invoices</strong><a class="btn small" href="{{link(scope=None)}}">Show all invoices</a></div>
+{% endif %}
+{% include 'workspace.html' %}
+{% if can(k,'create') %}<details><summary>＋ New record</summary><form method=post enctype=multipart/form-data>{{token()}}
+{{field('ref','text','',true)}}{{field('title','text','',true)}}{% if k==1 %}<label>Category<select name=Category>{% for cat in ws.options.Category %}<option>{{cat}}</option>{% endfor %}</select></label>{% else %}{{field(fields[k],'text','',true)}}{% endif %}{{field('day','date',today,true)}}{{field('due','date',today,true)}}{{owners(g.u)}}
+{% if k in [1,3,4] %}{{field('Base','text','',true)}}{% endif %}
+{% if k in [3,4] %}{% for x in ['CGST','SGST','IGST','TDS','Adjustment'] %}{{field(x,'text','0')}}{% endfor %}{% endif %}
+{% for x in {5:['Tags'],6:['Priority'],7:['Registration','Period'],8:['Quarter']}.get(k,[]) %}{{field(x)}}{% endfor %}
+{% set info={} %}{% include 'extras.html' %}
+{% if k==2 %}<label>Occurrences including first<input type=number name=occurrences min=1 max=52 value=1></label>{% endif %}
+<label>Linked record ID<input type=number name=parent></label>{{field('Notes')}}{{field('file','file')}}<button class="btn primary" name=action value=Create>Create</button></form></details>{% endif %}
+{% if k==1 %}
+
+{% if can(k,'create') %}<details><summary>Import CSV or XLSX</summary><p>Use Income, Expense, Cash in or Cash out. Enter positive amounts and YYYY-MM-DD dates. Map the five column names in order.</p><form method=post enctype=multipart/form-data>{{token()}}<label>Reference, title, date, category, amount<input name=columns size=40 value="Ref,Title,Date,Category,Amount"></label><input type=file name=source required><button class="btn primary" name=action value=Preview>Preview</button></form></details>{% endif %}{% endif %}
+<div class=line><input id=search placeholder="Search records" aria-label=Search><button id=sort>Due date ↕</button>{% if can(k,'export') %}<a class="btn" href="{{link(export=1)}}">Export period CSV</a>{% endif %}</div>
+<div class=scroll><table><thead><tr><th>Reference</th><th>Subject</th><th>Assigned</th><th>Due</th><th>Stage</th>{% if k in [1,3,4] %}<th>Amount</th><th>Balance</th>{% endif %}</tr></thead><tbody id="register">
+{% for r in rows %}<tr data-date="{{r.due}}"><td>#{{r.id}} · {{r.ref}}</td><td><details id="mail-{{r.id}}"><summary>{{r.title}}</summary>
+<p>{{r.day|ind}} · v{{r.version}} {% if r.parent %} · Linked #{{r.parent}}{% endif %}</p>
+{% for key,val in r.info.items() %}{{key}} · {{val}}<br>{% endfor %}
+{% for f in r.files %}<a href="{{link(file=r.id,v=f.v)}}">v{{f.v}} {{f.name}}</a> · <a target="_blank" rel="noopener" href="{{link(file=r.id,v=f.v,preview=1)}}">Preview</a><br>{% endfor %}
+{% include 'edit.html' %}
+{% for p in r.payments %}<p>{{p.day|ind}} · {{p.reference}} · ₹{{p.value|money}}</p>{% endfor %}
+<form method=post enctype=multipart/form-data>{{token()}}<input type=hidden name=id value="{{r.id}}"><input type=hidden name=version value="{{r.version}}">
+{% for a in r.next+(['Return'] if r.state=='Submitted' else [])+(['Reopen'] if r.state=='Closed' else [])+(['Blocked'] if k==2 and r.state in ['Open','In progress'] else []) %}
+{% if can(k,'approve' if a in ['Approved','Completed','Closed','Published','Return','Reopen'] else 'update') %}<button name=action value="{{a}}">{{a}}</button>{% endif %}{% endfor %}
+{% if can(k,'update') and r.state not in ['Published','Archived'] %}{{owners(r.owner)}}{{field('comment')}}{{field('file','file')}}<button name=action value=Update>Update</button>
+{% if k in [3,4] and r.state=='Approved' and r.open %}{{field('date','date',today)}}{{field('value')}}{{field('reference')}}<button name=action value=Record>Record external {{'payment' if k==3 else 'receipt'}}</button>{% endif %}{% endif %}</form>
+{% for h in r.events %}<p>{{h.stamp}} {{h.user|display_name}} · {{h.action}}</p>{% endfor %}</details></td><td>{{r.owner|display_name}}</td><td>{{r.due|ind}}{% if r.late %}<em>Overdue</em>{% endif %}</td><td><small>{{r.state}}</small>{% if k in [3,4] %}<p>{{'Settled' if r.amount==r.paid else 'Partial' if r.paid else 'Unpaid'}}</p>{% endif %}</td>
+{% if k in [1,3,4] %}<td>₹{{r.amount|money}}</td><td>₹{{(r.amount-r.paid)|money}}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+<div class=line><button id=prev>Previous</button><span id=count></span><button id=next>Next</button></div>
+{% endif %}</main></div></div></body></html>
+

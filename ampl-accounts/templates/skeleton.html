@@ -1,0 +1,22 @@
+{% set columns=[
+[],
+['Period','Account','Category','Actual','Variance','Review'],
+['Task','Assigned to','Priority','Due date','Progress','Status'],
+['Invoice','Vendor','Due date','Total','Outstanding','Approval','Payment'],
+['Invoice','Customer','Due date','Gross','Received','Balance','Follow-up'],
+['Folder','Document','Tags','Linked record','Version','Updated'],
+['Regulator','Reference','Subject','Received','Deadline','Assigned to','Status'],
+['Registration','Return','Period','Due date','Responsible','Review','Evidence'],
+['Query ID','Quarter','Observation','Risk','Assigned to','Deadline','Resolution'],
+['Time','User','Module','Record','Action']
+] %}
+{% if k==0 %}
+<section class="overview-metrics"><div class="overview-metric-row overview-primary-row">
+{% for label in ['Revenue','Expenses','Net result','Cash balance','Payables','Receivables'] %}
+<article class="overview-stat-card"><div class="stat-row"><div class="stat-body"><div class="stat-label">{{label}}</div><strong class="stat-value">₹ ···</strong><div class="stat-note">Awaiting data</div></div></div></article>
+{% endfor %}</div></section>
+<div class="split"><article class="card"><h3>Financial trends</h3><div class="emptygrid">No reporting data yet</div></article><article class="card"><h3>Work queue</h3>{% for title in ['Tasks','Invoice approvals','Regulator responses','Filing deadlines','Audit queries'] %}<div class="line">{{title}}<span>Pending setup</span></div>{% endfor %}</article></div>
+<h3>Accounts modules</h3><div class="modules">{% for n in range(1,9) %}{% if can(n) %}<a class="card" href="{{link(k=n)}}">{{modules[n]}} <span>↗</span></a>{% endif %}{% endfor %}</div>
+{% else %}
+<div class="scroll"><table><thead><tr>{% for title in columns[k] %}<th>{{title}}</th>{% endfor %}</tr></thead><tbody><tr><td colspan="{{columns[k]|length}}"><div class="emptygrid">No records in this layout preview</div></td></tr></tbody></table></div>
+{% endif %}

@@ -1,0 +1,11 @@
+{% for name in ws.extra[k] if name!='Repeat' or not info %}
+<label>{{name}}
+{% if name in ws.options %}
+<select name="{{name}}">{% for val in ws.options[name] %}<option {{'selected' if info.get(name)==val}}>{{val}}</option>{% endfor %}</select>
+{% elif name in ['Invoice lines','Finding','Response','Resolution'] %}
+<textarea name="{{name}}" rows="3">{{info.get(name,'')}}</textarea>
+{% else %}
+<input name="{{name}}" type="{{'date' if name in ['Reply date','Filed date','Retain until'] else 'number' if name=='Reminder days' else 'email' if name in ['Sender','Email'] else 'text'}}" value="{{info.get(name,'3' if name=='Reminder days' else '')}}">
+{% endif %}</label>
+{% endfor %}
+{% if k==6 %}<label>Import email (.eml)<input type=file name=message accept=".eml"></label>{% endif %}

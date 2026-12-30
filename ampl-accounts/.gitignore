@@ -1,0 +1,13 @@
+private/
+__pycache__/
+.env
+*.png
+*.tmp
+*.db
+*.db-*
+*.sqlite*
+*.log
+.venv/
+.ruff_cache/
+.vercel
+!static/**/*.png

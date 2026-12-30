@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Bank MIS | AMPL Accounts</title>
+<link rel=stylesheet href="/static/assets/vendor/inter.css"><link rel=stylesheet href="/static/app.css">
+<script defer src="/static/bank.js"></script>
+<main class="content imports" data-entity="{{g.e}}" data-csrf="{{session.token}}">
+<div class=heading><a class="btn" href="{{url_for('main',e=g.e,k=1)}}">← Financial reports</a><strong>{{g.e}} · {{g.u|display_name}}</strong><small>Local demo · provisional workflows</small></div>
+<h1>Bank MIS</h1><p>Verified cash movements in INR. Transfers and voids are excluded from net cash flow. Accounting P&amp;L is unavailable without validated reports.</p>
+<form class="panel card"><input type=hidden name=e value="{{g.e}}">
+<label>FY starting April<input type=number name=fy value="{{fy}}" min=1899 max=9998></label>
+<label>Period<select name=quarter>{% for i in range(5) %}<option value="{{i}}" {{'selected' if q==i}}>{{'Q'~i if i else 'Full year'}}</option>{% endfor %}</select></label>
+{% if accounts %}<label>Account<select name=account_id><option value="">All accounts</option>{% for a in accounts %}<option value="{{a.id}}" {{'selected' if args.account_id==a.id|string}}>{{a.name}} · {{a.suffix}}</option>{% endfor %}</select></label>{% endif %}
+<label>Category<select name=category><option value="">All categories</option>{% for c in categories %}<option {{'selected' if args.category==c}}>{{c}}</option>{% endfor %}</select></label><button class="btn primary">Apply</button></form>
+<div class="desk card"><div class=line><h3>{{report.start|ind}} – {{report.end|ind}}</h3><small>{{report.totals.pending}} pending of {{report.totals.rows}} rows</small></div>
+<div class=bands>{% for title,key in [('Cash in','cash_in'),('Cash out','cash_out'),('Net cash','net_cash'),('Transfers in','transfer_in'),('Transfers out','transfer_out')] %}<div>{{title}}<strong>₹{{report.totals[key]|money}}</strong></div>{% endfor %}</div>
+<p>Previous period net ₹{{report.previous.net_cash|money}} · Change ₹{{report.change|money}} · Automatic classifications {{report.totals.automatic}} · Reference accuracy unavailable</p>
+{% if can(1,'export') and report.totals.rows and not report.totals.pending %}{% for fmt in ['csv','xlsx'] %}<a class="btn" href="{{url_for('mis_reports.export',fmt=fmt,**args.to_dict())}}">Export {{fmt|upper}}</a> {% endfor %}{% endif %}
+{% if rows %}<div class=scroll><table><thead><tr>{% for h in ['Date','Account','Particular','Debit','Credit','Category','Reason'] %}<th>{{h}}</th>{% endfor %}</tr></thead><tbody>{% for r in rows %}<tr><td>{{r.day|ind}}</td><td>{{r.account}}</td><td>{{r.cleaned or r.narration}}</td><td>{{r.debit|money}}</td><td>{{r.credit|money}}</td><td>{{r.category or 'Pending'}}</td><td>{{r.pending_reason or r.reason}}</td></tr>{% endfor %}</tbody></table></div><p>First 100 entries · export for all verified rows</p>{% endif %}</div>
+{% if can(1,'create') %}
+<div class="desk card"><h3>Statement import</h3>
+<p>Use synthetic CSV or XLSX with date, narration, debit, credit and optional reference. This queue covers all periods for {{g.e}}.</p>
+<form data-path="imports/preview" enctype=multipart/form-data><label>Approved account<select required name=account_id><option value="">Select account</option>{% for a in accounts if a.active %}<option value="{{a.id}}">{{a.name}} · {{a.suffix}}</option>{% endfor %}</select></label><label>Opening INR<input required name=opening></label><label>Closing INR<input name=closing></label><label>Statement<input type=file name=file required accept=".csv,.xlsx"></label><button class="btn primary">Preview</button></form>
+<details><summary>Account approvals and setup</summary>
+{% for a in accounts %}<div class=line>{{a.name}} · {{a.suffix}} · {{'Active' if a.active else 'Inactive' if a.approved_by else 'Pending'}}{% if not a.approved_by and can(1,'approve') and a.maker!=g.u %}<form data-path="accounts/{{a.id}}/approve"><button>Approve account</button></form>{% endif %}</div>{% endfor %}
+<form data-path="accounts">{% for name in ['provider','suffix','name','ledger','legacy'] %}<label>{{name|capitalize}}<input name="{{name}}" {{'required' if name!='legacy'}}></label>{% endfor %}<button class="btn primary">Propose account</button></form></details>
+{% for b in batches %}<details class=entry id="batch-{{b.id}}"><summary>Batch #{{b.id}} · account {{b.account_id}} · {{b.status}} · {{b.maker|display_name}}</summary>
+<button type=button data-read="imports/{{b.id}}">Inspect statement</button><pre></pre>
+{% if b.status=='draft' and b.maker==g.u %}<form data-path="imports/{{b.id}}/commit"><button>Commit to review</button></form>
+{% elif b.status=='committed' and b.maker!=g.u and can(1,'approve') %}<form data-path="imports/{{b.id}}/verify">{% for name in ['opening','closing','evidence'] %}<label>{{name|capitalize}}<input name="{{name}}" required></label>{% endfor %}<button class="btn primary">Verify balances</button></form>{% endif %}</details>{% endfor %}</div>
+<div class="desk card"><h3>Classification review · all periods</h3>
+{% for r in reviews %}<details class=entry><summary>#{{r.tx_id}} · {{r.day|ind}} · {{r.narration}} · ₹{{(r.credit-r.debit)|money}} · {{r.reason}}</summary>
+{% if r.proposed %}<pre>{{r.proposed}}</pre>{% endif %}
+{% if r.state=='pending' or (can(1,'approve') and r.maker!=g.u) %}
+<form data-path="reviews/{{r.tx_id}}/{{'submit' if r.state=='pending' else 'approve'}}"><input type=hidden name=version value="{{r.version}}">
+{% if r.state=='pending' %}<label>Category<select name=category required><option value="">Choose treatment</option>{% for c in categories %}<option>{{c}}</option>{% endfor %}</select></label>
+{% for name in ['cleaned','subcategory','purpose','employee'] %}<label>{{name|capitalize}}<input name="{{name}}" {{'required' if name!='employee'}}></label>{% endfor %}{% endif %}
+<label>Evidence<input required name=evidence></label><button class="btn primary">{{'Submit decision' if r.state=='pending' else 'Approve decision'}}</button></form>{% endif %}</details>{% else %}No verified entries awaiting classification.{% endfor %}</div>{% endif %}
+</main></html>
+

@@ -1,0 +1,4 @@
+# Runtime
+Flask serves Jinja and local CSS and JS. app.py handles authorization, transactions, state transitions and the dashboard. ledger.py maps tabular sources into normalized draft entries. Replace that boundary with an approved connector once the accounting system is known. No mailbox, banking or tax endpoint is connected.
+## Azure preparation
+Before deployment replace local authentication with Entra application roles and explicit grants. Move data to Azure Database for PostgreSQL with forced row policies and dedicated runtime identity. Put attachments in private Blob containers with quarantine and scan release. Use App Service with private endpoint, VNet integration, managed identity and Key Vault. Restrict ingress, disable public data endpoints, enforce TLS, centralize redacted monitoring and test restore and tenant isolation before admitting real data. No resources provisioned.

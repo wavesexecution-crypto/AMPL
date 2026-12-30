@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Import Centre · AMPL</title>
+<link rel=stylesheet href="/static/assets/vendor/inter.css"><link rel=stylesheet href="/static/app.css">
+<body><main class="content imports">
+<div class=heading><a class="btn" href="{{url_for('main',e=g.e)}}">← Accounts</a><strong>{{g.e}} · {{g.u|display_name}} · Local demo</strong><form method=post action=/logout><input type=hidden name=token value="{{session.token}}"><button>Sign out</button></form></div>
+<h1>Import Centre</h1><a class="btn" href="{{url_for('bank_page',e=g.e)}}">Bank MIS · reconcile statements and review narrations →</a>
+{% macro csrf() %}<input type=hidden name=token value="{{session.token}}">{% endmacro %}
+{% for message in get_flashed_messages() %}<p role=status>{{message}}</p>{% endfor %}
+{% if not batch %}
+<div class="card desk"><div class=line><h3>Upload raw data</h3><a class="btn" href="/static/import-demo.csv" download>Download sample · FY 2026–27</a></div>
+<p>Use synthetic data only. CSV, XLS, XLSX, PDF, JPG, PNG or EML · 5 MB · up to 100 records or 8 PDF pages. One document per scan. Dates use day/month/year.</p>
+<form method=post enctype=multipart/form-data>{{csrf()}}<label>Source file<input type=file name=source required accept=".csv,.xls,.xlsx,.pdf,.png,.jpg,.jpeg,.eml"></label>
+<label>Destination<select name=hint><option value="">Detect automatically</option>{% for k in types %}<option>{{k}}</option>{% endfor %}</select></label><button class="btn primary" name=action value=upload>Preview import</button></form>
+<p>Choose Purchase or Sale for invoices. Use automatic detection for mixed registers. Published income and expenses feed MIS. Invoice totals feed Overview. Cash entries can settle an approved invoice.</p>
+</div>
+<div class="desk card"><h3>Recent batches</h3>{% for b in batches %}<div class=line><a href="{{url_for('centre',e=g.e,batch=b.key)}}">{{b.name}}</a>{{b.maker|display_name}} · {{b.stamp}} UTC <small>{{b.status}}</small></div>{% else %}No uploads yet{% endfor %}</div>
+{% else %}
+{% set edit=batch.maker==g.u and batch.status=='Draft' %}
+<div class="desk card"><div class=line><a class="btn small" href="{{url_for('centre',e=g.e)}}">All batches</a><h3>{{batch.name}}</h3><small>{{batch.status}}</small></div>
+<p>{{rows|length}} records · {{rows|selectattr('errors')|list|length}} flagged · {{rows|selectattr('skip')|list|length}} excluded · Uploaded by {{batch.maker|display_name}}</p>
+{% if batch.status=='Submitted' and batch.maker==g.u %}<p>Another reviewer must approve this batch. Sign in as Dev or {{'Aisha'|display_name}} and open Import Centre.</p>{% endif %}
+{% if batch.status=='Approved' %}<p>Approved by {{batch.reviewer|display_name}}. Select a destination to open the corresponding month.</p>{% endif %}
+<form method=post>{{csrf()}}
+{% for r in rows %}{% set n=loop.index0 %}
+<article class="entry {{'flagged' if r.errors}}">
+<div class=line><b>{{r.line}}</b> {{r.errors|join(' · ') or ('Excluded' if r.skip else 'Ready' if edit else batch.status)}}
+{% if r.target %}Matches invoice #{{r.target}}{% endif %}
+{% if batch.status=='Approved' and not r.skip %}<a class="btn small" href="{{url_for('main',k=types[r.kind],e=g.e,m=r.day[:7])}}">Open {{r.kind}} →</a>{% endif %}</div>
+{% if r.original %}<details><summary>Source fields</summary><pre>{{r.original}}</pre></details>{% endif %}
+{% if r.notes %}<details><summary>Extracted text</summary><pre>{{r.notes}}</pre></details>{% endif %}
+{% if edit %}
+<div class=inputs><label>Destination<select name="{{n}}-kind"><option value="">Choose</option>{% for k in types %}<option {{'selected' if k==r.kind}}>{{k}}</option>{% endfor %}</select></label>
+{% for f in fields[1:] %}<label>{{{'day':'Date (YYYY-MM-DD)','party':'Party / account','match':'Invoice ref','amount':'Amount (INR)'}.get(f,f|capitalize)}}<input name="{{n}}-{{f}}" value="{{r[f]}}"></label>{% endfor %}</div>
+<div class=checks><label><input type=checkbox name="{{n}}-skip" {{'checked' if r.skip}}> Exclude</label>
+{% if r.warning %}<label><input type=checkbox name="{{n}}-verified" {{'checked' if r.verified}}> Verified · {{r.warning}}</label>{% endif %}
+<label><input type=checkbox name="{{n}}-standalone" {{'checked' if r.standalone}}> Standalone cash</label></div>
+{% else %}<p>{% for f in fields if r[f] %}{{f|capitalize}} <b>{{r[f]}}</b> · {% endfor %}{{'Standalone cash' if r.standalone}}</p>{% endif %}
+</article>{% endfor %}
+{% if edit %}<button name=action value=save>Save and recheck</button><button class="btn primary" name=action value=submit>Submit for approval</button><button class="btn danger" name=action value=discard>Discard batch</button>
+{% elif batch.status=='Submitted' and batch.maker!=g.u %}<button name=action value=return>Return for corrections</button><button class="btn primary" name=action value=approve>Approve and post</button>{% endif %}
+</form></div>{% endif %}</main></body></html>

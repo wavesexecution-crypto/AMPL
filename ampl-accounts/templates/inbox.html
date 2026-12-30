@@ -1,0 +1,7 @@
+<div class=line><h3>Demo inbox</h3><small>Simulated · No mail sent</small></div>
+<div class="inbox">
+{% for ref,sender,title,message,days,tracked in ws.inbox() %}
+<article><small>{{sender}}</small><h3>{{title}}</h3><p>{{message}}</p>
+{% if tracked %}<a class="btn small" href="{{link(m=tracked.day[:7],from=none,to=none)}}#mail-{{tracked.id}}">{{tracked.state}} · Open thread →</a>
+{% elif can(6,'create') %}<form method=post>{{token()}}<input type=hidden name=sample value="{{ref}}"><button class="btn primary" name=action value=Track>Track email</button> Due in {{days}} days</form>{% endif %}
+</article>{% endfor %}</div>

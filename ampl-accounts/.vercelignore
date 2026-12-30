@@ -1,0 +1,15 @@
+private
+__pycache__
+.ruff_cache
+.env*
+*.db*
+*.md
+*.cmd
+*.png
+test_*.py
+Accounts.html
+offline.py
+preview.py
+seed_demo.py
+openapi_spec.py
+!static/**

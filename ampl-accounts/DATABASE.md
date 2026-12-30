@@ -1,0 +1,3 @@
+# Local database
+SQLite private/accounts.db. Startup applies migrations 001 and 002 by user_version. Integer paise. Composite entity foreign keys bind children to records. Files are database blobs. Duplicate references are scoped per module and entity. Import staging expires on the next import operation after 30 minutes.
+For backup stop the server and copy the private folder into restricted encrypted storage. Restore to an isolated copy with the same schema, run PRAGMA integrity_check and PRAGMA foreign_key_check, compare balances and versions, and test access before switching. Restore drill pending.

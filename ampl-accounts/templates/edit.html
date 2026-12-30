@@ -1,0 +1,23 @@
+{% for c in r.credits %}<p>Credit note {{c.ref}} · {{c.day|ind}} · ₹{{c.value|money}}</p>{% endfor %}
+{% if k==6 and can(6,'update') and r.open %}
+<form method=post>{{token()}}<input type=hidden name=id value="{{r.id}}"><input type=hidden name=version value="{{r.version}}">
+<label>Simulated reply<textarea name=body required maxlength=4000 rows=4></textarea></label>
+<button class="btn primary" name=action value=Simulate>Record demo reply</button></form>
+{% endif %}
+{% if k in [3,4] and r.open and r.info.Email %}<a class="btn small" href="mailto:{{r.info.Email|urlencode}}?subject={{r.ref|urlencode}}&body={{('Outstanding balance INR '~((r.amount-r.paid)|money)~' due '~r.due)|urlencode}}">Draft balance reminder</a>{% endif %}
+{% if can(k,'update') and r.state not in ['Published','Archived','Closed','Completed'] %}
+<details><summary>Edit tracking details</summary>
+<form method=post enctype=multipart/form-data>{{token()}}
+<input type=hidden name=id value="{{r.id}}"><input type=hidden name=version value="{{r.version}}">
+{{field('revised','date',r.due,true)}}
+{% set info=r.info %}
+{% if k==5 %}{{field('Folder','text',info.Folder,true)}}{% endif %}
+{% include 'extras.html' %}
+<button class="btn primary" name=action value=Edit>Save details</button></form></details>
+{% if k in [3,4] and r.open and r.state=='Approved' and can(k,'approve') %}
+<details><summary>Issue credit note</summary><form method=post>{{token()}}
+<input type=hidden name=id value="{{r.id}}"><input type=hidden name=version value="{{r.version}}">
+<label>Reference<input name=creditref required></label><label>Amount (INR)<input name=credit required></label>
+<label>Date<input type=date name=creditday value="{{today}}" required></label>
+<button class="btn primary" name=action value="Credit note">Apply credit</button></form></details>
+{% endif %}{% endif %}

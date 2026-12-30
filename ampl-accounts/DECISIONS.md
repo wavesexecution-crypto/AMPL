@@ -1,0 +1,2 @@
+# Decisions
+Followed the existing Python and browser stack. Isolated SQLite for offline development. No production database access. Five synthetic roles cover both entities. The dashboard measures approved invoice totals after adjustments including taxes and withholding. Cash starts at zero. Register date filters limit invoice balances to invoices dated within the selected period. Historical filters use current approval states. Published ledger figures are separate. Deadlines are manually entered demo values.

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{templates,static,migrations}/**",
+      "excludeFiles": "{private/**,test_*.py,Accounts.html,*.md}",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [{ "source": "/:path*", "destination": "/api/index?__path=/:path*" }]
+}

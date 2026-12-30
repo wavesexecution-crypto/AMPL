@@ -1,0 +1,8 @@
+Date,Particulars,Vch Type,Vch No,Debit,Credit,Due Date
+12-Apr-2026,Consulting income,Income,MIS-1001,,125000,
+13-Apr-2026,Office expenses,Expense,MIS-1002,32000,,
+14-Apr-2026,Demo Supplies,Purchase,PUR-1003,18500,,30-Apr-2026
+14-Apr-2026,Demo Customer,Sales,INV-1004,,64000,30-Apr-2026
+14-Apr-2026,Check vendor invoices,Task,TASK-1005,,,20-Apr-2026
+14-Apr-2026,Review input credits,GST,GST-1006,,,25-Apr-2026
+14-Apr-2026,Check expense samples,Audit,AUD-1007,,,29-Apr-2026

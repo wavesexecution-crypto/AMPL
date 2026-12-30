@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href="/static/app.css"><main><h1>Review {{batch|length}} entries</h1><p>{{g.e}} · Synthetic data only · All entries will be drafts.</p>
+<form method=post><input type=hidden name=token value="{{session.token}}"><input type=hidden name=batch value="{{key}}"><button class="btn primary" name=action value=Import>Confirm import</button><a class="btn" href="{{request.full_path}}">Cancel</a></form>
+<table>{% for ref,title,d,cat,value in batch %}<tr><td>{{ref}}</td><td>{{title}}</td><td>{{d|ind}}</td><td>{{cat}}</td><td>₹{{value|money}}</td></tr>{% endfor %}</table></main>

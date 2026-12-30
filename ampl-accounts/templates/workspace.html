@@ -1,0 +1,27 @@
+<div class="desk card">
+{% if k==6 %}{% include 'inbox.html' %}{% elif k==1 %}
+<div class="line"><h3>Monthly MIS · INR</h3>{% if can(k,'export') %}<a class="btn" href="{{link(mis=1)}}">Download Excel workbook</a>{% endif %}</div>
+<p>Published entries only. Changes compare consecutive months in the selected period.</p>
+<div class="scroll"><table><thead><tr>{% for h in report.matrix[0] %}<th>{{h}}</th>{% endfor %}</tr></thead>
+<tbody>{% for line in report.matrix[1:] %}<tr><td>{{line[0]}}</td>{% for v in line[1:] %}<td>{{v|money if v!=none else '—'}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<div class="split">{% for name in ['Profit and loss','Cash flow'] %}<div><h3>{{name}}</h3>
+{% for (cat,account),v in report.accounts if cat in (ws.options.Category[:2] if loop.index==1 else ws.options.Category[2:]) %}<div class=line>{{cat}} · {{account}} <b>{{v|money}}</b></div>{% else %}No published entries{% endfor %}</div>{% endfor %}</div>
+{% elif k in [3,4] %}
+<h3>Approved balances · days overdue at {{hi|ind}}</h3>
+<div class=bands>{% for label,total in report.age.items() %}<div>{{label}}<strong>₹{{total|money}}</strong></div>{% endfor %}</div>
+{% elif k==5 %}
+<h3>Folder explorer</h3><p>Use / between folder names to create subfolders. Retention dates cannot be shortened.</p>
+<div class=branches><a href="{{link(folder=none)}}">All files</a>{% for path,n in report.folders %}<a href="{{link(folder=path)}}" {% if args.folder==path %}aria-current=page{% endif %}>{{path.replace('/',' › ')}} · {{n}}</a>{% endfor %}</div>
+{% for r in rows if r.info.get('Retain until') and r.info['Retain until']<=today|string %}<p>Retention review due · {{r.ref}} · {{r.title}}</p>{% endfor %}
+{% elif k==8 %}
+<h3>Audit register · FY {{fy}}–{{fy+1}}</h3>
+<p>The register includes open queries from earlier periods. Capturing a completed quarter saves the current register permanently, including any late updates. The matrix covers the full financial year.</p>
+<div class=scroll><table><thead><tr><th>Query</th>{% for label,end,snap in report.cols %}<th>{{label}}{% if snap %}<br>{{snap.stamp}} UTC · {{snap.author|display_name}}{% elif end<today|string and can(k,'approve') %}<form method=post>{{token()}}<input name=end type=hidden value="{{end}}"><button name=action value=Snapshot>Capture {{label}}</button></form>{% endif %}</th>{% endfor %}</tr></thead>
+<tbody>{% for (ref,title),cells in report.grid.items() %}<tr><td>{{ref}} · {{title}}</td>{% for cell in cells %}<td>{{cell}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% if report.agenda is defined %}
+<div class=line><h3>Deadline calendar · {{report.agenda|length}} open</h3>{% if can(k,'export') %}<a class="btn" href="{{link(calendar=1)}}">Download calendar with reminders</a>{% endif %}</div>
+<details><summary>{{report.alerts|length}} overdue or due soon · Show schedule</summary>
+{% for month,items in report.agenda|groupby('due') %}<div class=line><b>{{month|ind}}</b>{% for r in items %}<button data-record="{{r.ref}}">{{r.title}} · {{r.owner|display_name}} {{'· Overdue' if r.late else '· Due soon' if r in report.alerts}}</button>{% endfor %}</div>{% else %}No open deadlines{% endfor %}</details>
+{% endif %}
+</div>
