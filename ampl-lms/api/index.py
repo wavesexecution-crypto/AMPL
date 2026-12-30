@@ -29,4 +29,11 @@ def app(env, start):
     if path is not None:
         env["PATH_INFO"] = path if path.startswith("/") else "/" + path
         env["QUERY_STRING"] = urlencode([(k, v) for k, v in q if k != "__path"])
+    if env.get("REQUEST_METHOD") not in (None, "GET", "HEAD") and not env.get("CONTENT_LENGTH"):
+        # The runtime streams bodies without CONTENT_LENGTH; the app reads
+        # exactly that many bytes, so buffer the body and set the length.
+        import io
+        body = env["wsgi.input"].read()
+        env["wsgi.input"] = io.BytesIO(body)
+        env["CONTENT_LENGTH"] = str(len(body))
     return lms(env, start)
