@@ -1,0 +1,12 @@
+lms-demo.sqlite3*
+__pycache__
+.pytest_cache
+.hypothesis
+test_app.py
+test_engine.py
+Dockerfile
+compose.yaml
+Caddyfile
+backup.sh
+restore-test.sh
+start.bat

@@ -15,6 +15,18 @@ import demo  # noqa: E402
 from app import App  # noqa: E402
 
 d = store.DB(os.path.join("/tmp", "lms-demo.sqlite3"))
-app = App(d, os.environ.get("LMS_SECRET", "vercel-demo-key-not-for-real-data0"), demo=True, https=True)
+lms = App(d, os.environ.get("LMS_SECRET", "vercel-demo-key-not-for-real-data0"), demo=True, https=True)
 if d.setup():
-    demo.fill(app.core)
+    demo.fill(lms.core)
+
+
+def app(env, start):
+    """Vercel's rewrite folds every path onto /api/index; the real path
+    travels in the __path query parameter (see vercel.json)."""
+    from urllib.parse import parse_qsl, urlencode
+    q = parse_qsl(env.get("QUERY_STRING", ""), keep_blank_values=True)
+    path = next((v for k, v in q if k == "__path"), None)
+    if path is not None:
+        env["PATH_INFO"] = path if path.startswith("/") else "/" + path
+        env["QUERY_STRING"] = urlencode([(k, v) for k, v in q if k != "__path"])
+    return lms(env, start)
