@@ -17,21 +17,21 @@ body>.topbar{position:sticky;top:0;z-index:100;display:flex;justify-content:spac
 main{width:94%;margin:32px auto;color:#103f40}
 main h1{font-size:24px;margin:0 0 9px}
 #summary{color:#526d69;font-size:14px;margin-bottom:22px}
-.record{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,14%) minmax(110px,15%) minmax(104px,14%) minmax(90px,12%);align-items:center;gap:8px;padding:16px 12px;border-bottom:1px solid #e4eeeb;font-size:14px;overflow-wrap:anywhere}
+.record{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,14%) minmax(110px,15%) minmax(104px,14%) minmax(80px,9%) minmax(164px,20%);align-items:center;gap:8px;padding:16px 12px;border-bottom:1px solid #e4eeeb;font-size:14px;overflow-wrap:anywhere}
 .record:first-child{background:#eef7f5;font-weight:600;border-radius:8px;font-size:13px}
 .state{justify-self:start}
 .waiting{background:#f1f3f5;color:#52606c}
 .active-task{background:#e4f1fc;color:#24567b}
 .late{color:#ac392b;font-weight:600}
-@media(min-width:761px){.record>:not(:first-child){justify-self:center;text-align:center;white-space:nowrap}}
-@media(max-width:760px){
+@media(min-width:1001px){.record>:not(:first-child){justify-self:center;text-align:center;white-space:nowrap}}
+@media(max-width:1000px){
 .record{grid-template-columns:1fr 1fr;padding:16px 0;gap:12px}
 .record:first-child{display:none}
 .record strong{grid-column:1/-1}
 .record [data-label]::before{content:attr(data-label);display:block;font:500 12px Inter,sans-serif;color:#526d69;margin-bottom:4px}
 }
-@media(min-width:761px){body>.topbar #nav{position:absolute;left:50%;transform:translateX(-50%)}} [hidden]{display:none!important}
-@media(max-width:760px){body>.topbar{flex-wrap:wrap}body>.topbar #nav{position:static;transform:none;order:3;flex:0 0 100%;display:flex;justify-content:center}}
+@media(min-width:1001px){body>.topbar #nav{position:absolute;left:50%;transform:translateX(-50%)}body>.topbar #nav a{width:5rem}} [hidden]{display:none!important}
+@media(max-width:1000px){body>.topbar{flex-wrap:wrap}body>.topbar #nav{position:static;transform:none;order:3;flex:0 0 100%;display:flex;justify-content:center}}
 .record[data-state="On track"]{--mark:#22a36a;--tone:#13734b;--tint:#e7f7ee}
 .record[data-state="Due soon"]{--mark:#eabe18;--tone:#805d00;--tint:#fff2b9}
 .record[data-state="Due today"]{--mark:#df5147;--tone:#af302a;--tint:#ffebe9}
@@ -50,7 +50,24 @@ main h1{font-size:24px;margin:0 0 9px}
 .cycle-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#315e59;font-size:13px}
 .cycle-bar select{border:1px solid #c1dcd7;background:white;border-radius:7px;font:600 13px Inter,sans-serif;color:#006c62;padding:6px}
 .cycle-bar span{font-size:12px}
-</style><link rel="stylesheet" href="css/search.css?v=toggle21"><link rel="stylesheet" href="/css/companies.css"><script src="/js/companies.js"></script></head>
+.topbar-end{display:flex;align-items:center;gap:14px}
+.topbar .topbar-end #palette-toggle{position:relative;inset:auto;transform:none}
+.status-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#edit-status{font-size:13px;color:#8a3b12;margin:0 0 10px}#edit-status:empty{display:none}
+.row-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.row-actions button{font:600 12px Inter,sans-serif;min-height:32px;padding:0 10px;border:1px solid #b5dad4;border-radius:7px;background:#f4fbfa;color:#00685f;cursor:pointer}
+.row-actions button:hover{background:#dff4f0}.row-actions button.remove{color:#a53f39;border-color:#ecd0cc;background:white}.row-actions button.remove:hover{background:#fff0ed}
+.row-actions button:focus-visible{outline:2px solid teal;outline-offset:2px}
+#records[inert]{opacity:.6}
+@media(max-width:1000px){.row-actions{grid-column:1/-1;justify-content:flex-start}.row-actions button{min-height:38px;padding:0 14px}}
+#task-dialog{margin:auto;width:min(450px,94vw);max-height:94dvh;box-sizing:border-box;padding:clamp(14px,4vw,24px);border:0;border-radius:14px;color:#104641;box-shadow:0 18px 60px #003f4033}
+#task-dialog::backdrop{background:#062e305c;backdrop-filter:blur(3px)}
+#task-dialog form{display:grid;gap:14px;margin:0}#task-dialog h2{margin:0;font-size:20px}
+#task-dialog label{display:grid;gap:6px;font-size:14px;font-weight:600}
+#task-dialog :is(input,select){font:400 16px Inter,sans-serif;width:100%;box-sizing:border-box;padding:10px;border:1px solid #bdd7d3;border-radius:8px;background:white;color:#123b39}
+#task-dialog small{color:#526d69;font-size:12px}#task-dialog p{margin:0;color:#a33b2e;font-size:13px}#task-dialog p:empty{display:none}
+#task-dialog footer{display:flex;justify-content:flex-end;gap:8px}
+</style><link rel="stylesheet" href="css/palette.css"><link rel="stylesheet" href="css/search.css?v=toggle21"><link rel="stylesheet" href="/css/companies.css"><script src="/js/companies.js"></script></head>
 <body>
 <header class="topbar">
         <canvas class="topbar-glyph-canvas" id="topbar-glyph-canvas" aria-hidden="true"></canvas>
@@ -61,10 +78,29 @@ main h1{font-size:24px;margin:0 0 9px}
         <nav id="nav" aria-label="Dashboard sections">
           <a href="#overview" data-page="overview" class="active"><span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg></span><span class="dock-label">Home</span></a>
           <a href="#documents" data-page="documents"><span class="ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg></span><span class="dock-label">Search</span></a>
-        </nav><span class="admin-mode"><strong>Aditya V Kanoria</strong><small>Administrator</small></span></header>
-<main><div id="home-panel"><h1>Current task status</h1><div id="summary" aria-live="polite"></div>
-<div id="groups"></div><div class="day-key" aria-label="Priority colours"></div><section class="card" id="records"></section></div><div id="view" hidden></div></main>
-<script src="js/calendar.js?v=year31"></script><script src="js/annual.js"></script><script src="js/urgency.js"></script>
+        </nav><div class="topbar-end"><button id="palette-toggle" popovertarget="palette" aria-label="Priority colours" aria-expanded="false"><span></span><b>Priority colours</b></button><span class="admin-mode"><strong>Aditya V Kanoria</strong><small>Administrator</small></span></div></header>
+<aside id="palette" popover aria-label="Priority colours">
+        <strong>Priority colours</strong><section></section>
+        <footer><button id="reset-colours">Restore defaults</button><button class="btn primary" popovertarget="palette" popovertargetaction="hide">Done</button></footer>
+      </aside>
+<main><div id="home-panel"><div class="status-heading"><h1>Current task status</h1><button id="new-task" class="btn primary" type="button" aria-haspopup="dialog">+ Add task</button></div><div id="summary" aria-live="polite"></div>
+<p id="edit-status" role="status"></p>
+<div id="groups"></div><div class="day-key" aria-label="Priority colours"></div>
+<section class="card" id="records"></section></div>
+<dialog id="task-dialog" aria-labelledby="task-title"><form>
+  <h2 id="task-title"></h2>
+  <label>Task name<input name="name" required maxlength="240" pattern=".*\S.*"></label>
+  <label>Company<select name="company"><option value="">No company</option></select></label>
+  <label>Due date<input name="due" type="date" min="2000-01-01" max="2099-12-31"></label>
+  <label>Frequency<select name="frequency"><option value="">None</option><option>Quarterly</option><option>Half-yearly</option><option>Annual</option></select></label>
+  <label>Period<input name="period" maxlength="240"></label>
+  <label>Regulation<input name="reg" maxlength="500"></label>
+  <label>Trigger<input name="trigger" maxlength="1000"></label>
+  <small>Period, regulation and trigger show on tasks that have a frequency.</small>
+  <p role="alert"></p>
+  <footer><button type="button" class="btn" id="cancel-task">Cancel</button><button class="btn primary" type="submit">Save</button></footer>
+</form></dialog><div id="view" hidden></div></main>
+<script src="js/calendar.js?v=year31"></script><script src="js/merge.js?v=sync1"></script><script src="js/annual.js?v=both1"></script><script src="js/urgency.js"></script>
 <script src="js/glyph-topbar.js"></script>
 <script src="js/search.js?v=live33"></script>
-<script src="js/admin.js?v=group1"></script><script src="js/palette.js?v=group1"></script></body></html>
+<script src="js/admin.js?v=both1"></script><script src="js/palette.js?v=group1"></script></body></html>

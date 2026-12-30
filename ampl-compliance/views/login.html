@@ -23,7 +23,7 @@ function show(next){
  $('extra').hidden=mode==='employee'
  $('extra').textContent=mode==='admin'?'Set or reset password':admin?'Back to sign in':'Use another email or request a new code'
  $('extra').onclick=()=>show(mode==='admin'?'setup':admin?'admin':'employee')
- $('hint').textContent=admin?'Aditya V Kanoria'+(mode==='setup'?' · Use the private code from the dashboard operator to choose your password.':''):mode==='code'?'Enter the six-digit code sent to your work email. It expires in five minutes.':'Use your work email to receive a one-time code.'
+ $('hint').textContent=admin?'Aditya V Kanoria'+(mode==='setup'?' · Use the private online setup code to choose your password.':''):mode==='code'?'Enter the six-digit code sent to your work email. It expires in five minutes.':'Use your work email to receive a one-time code.'
  $('fields').innerHTML=''
  function field(id,title,type,auto){
   const label=document.createElement('label'),input=document.createElement('input')
@@ -52,6 +52,12 @@ document.querySelector('form').onsubmit=async e=>{
  delete data.confirm
  data.name=mode==='code'?'employee':'admin'
  if(mode==='code')data.ticket=ticket
+ if(mode==='code')data.ticket=ticket
+ if(mode==='admin' && /^Pilot-[A-Za-z0-9_-]{43}$/.test(data.password)){
+  data.name='pilot'
+  data.invitation=data.password.slice(6)
+  delete data.password
+ }
  document.querySelectorAll('button').forEach(b=>b.disabled=true)
  $('error').textContent=''
  try{
@@ -60,7 +66,7 @@ document.querySelector('form').onsubmit=async e=>{
   if(r.error)$('error').textContent=r.error
   else if(r.ticket){ticket=r.ticket;show('code')}
   else if(r.pending){show('employee');$('hint').textContent='Email verified. Ask Aditya V Kanoria to approve your request, then sign in again.'}
-  else {sessionStorage.clear();location.replace(r.home)}
+  else location.replace(r.home)
  }catch{$('error').textContent='Could not reach the sign-in service.'}
  finally{document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }

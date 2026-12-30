@@ -1,10 +1,11 @@
 from flask import Flask,request,redirect,abort,g,make_response,send_from_directory
 from werkzeug.security import generate_password_hash,check_password_hash
 from pathlib import Path
-import hashlib,secrets,re,os
+import hashlib,secrets,sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from database import connect
 from service import sync
-from server import original,preview,api
+import employees as staff
 
 app=Flask(__name__,static_folder=None)
 app.config['MAX_CONTENT_LENGTH']=1024*1024
@@ -21,6 +22,7 @@ def secure(r):
 
 @app.before_request
 def guard():
+    if request.url_rule is None:return  # Flask answers 404 or 405
     if request.method=='POST':
         if request.headers.get('Origin')!='https://'+request.host or not request.is_json:abort(403)
         if not isinstance(request.get_json(),dict):abort(400)
@@ -59,15 +61,13 @@ def start(db,name,label):
 
 @app.post('/api/code')
 def code():
-    from delivery import issue
-    return issue(request.json)
+    # Vercel overwrites X-Forwarded-For, so visitors cannot choose this value.
+    return staff.issue(request.json,request.headers.get('X-Forwarded-For',''))
 
 @app.post('/api/login')
 def login():
     d=request.json
-    if d.get('name')=='employee':
-        from delivery import verify
-        return verify(d,start)
+    if d.get('name')=='employee':return staff.verify(d,start)
     pw=d.get('password')
     if d.get('name')!='admin' or not isinstance(pw,str) or not 12<=len(pw)<=256:return {'error':'Invalid sign-in.'},400
     with connect() as db:
@@ -82,7 +82,7 @@ def login():
             db.execute("delete from ampl_compliance.hosted_sessions where name='admin'")
         elif not stored or not check_password_hash(stored,pw):
             if stored:
-                db.execute("update ampl_compliance.hosted_auth set attempts=(attempts+1)%6,blocked=case when attempts>=5 then now()+interval '5 minutes' end")
+                db.execute("update ampl_compliance.hosted_auth set attempts=(attempts+1)%%6,blocked=case when attempts>=5 then now()+interval '5 minutes' end".replace('%%','%'))
             return {'error':'Check your password or set up your account.'},401
         db.execute('update ampl_compliance.hosted_auth set attempts=0,blocked=null')
         return start(db,'admin','Aditya V Kanoria')
@@ -119,36 +119,19 @@ def employees():
             else:abort(400)
             if not row:return {'error':'Request already handled.'},409
         rows=db.execute('select id,label,email,approved from ampl_compliance.hosted_employees order by approved desc,label').fetchall()
-    if action in ('approve','decline'):
-        from delivery import notify
-        notify(row[0],'Access approved' if action=='approve' else 'Access declined','Your dashboard request was '+action+'d.')
     return {'employees':rows}
 
 @app.post('/api/calendar')
 def calendar():
+    # The administrator and approved employees can both save. The revision check in sync stops overwrites.
     data=request.json
-    if g.name=='admin' and set(data)!={'year'}:abort(403)
     try:
         with connect() as db:return sync(db,data)
     except (KeyError,ValueError,TypeError,AssertionError):return {'error':True},400
 
+# Document search stays off online: the Compliance folder holds client KYC files.
+# No OneDrive code or credential is loaded here. Search runs on the office dashboard only.
 @app.get('/api/onedrive/<item>')
-def open_original(item):
-    try:return redirect(original(item))
-    except Exception:return 'Unable to open this file. Refresh the search and try again.',404
-
-@app.post('/api/preview')
-def file_preview():
-    try:
-        body,mime=preview(request.json['id'])
-        if len(body)>4200000:return {'error':'Open the original in OneDrive.'},413
-        return body,200,{'Content-Type':mime}
-    except Exception:return {'error':'Preview unavailable.'},422
-
-@app.post('/api/<any(status,search):action>')
-def documents(action):
-    if (request.content_length or 0)>4096:abort(413)
-    try:return api('/'+action,request.json)
-    except Exception as exc:
-        app.logger.warning('Library request failed (%s)',type(exc).__name__)
-        return {'error':'Shared library unavailable. Contact the dashboard operator.'}
+@app.post('/api/<any(status,search,preview):item>')
+def documents_off(item):
+    return {'error':'Document search is turned off online. Use the office dashboard.'},503

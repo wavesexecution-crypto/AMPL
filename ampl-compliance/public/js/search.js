@@ -1,8 +1,7 @@
 async function driveApi(action,data={}){
   const response=await dashboardPost('/api/'+action,data).catch(()=>{throw Error('Shared search service unavailable.')})
-  if(!response.ok) throw Error('Shared search service unavailable.')
-  const result=await response.json()
-  if(result.error) throw Error(result.error)
+  const result=await response.json().catch(()=>({error:'Shared search service unavailable.'}))
+  if(result.error||!response.ok) throw Error(result.error||'Shared search service unavailable.')
   return result
 }
 function showDocuments(){

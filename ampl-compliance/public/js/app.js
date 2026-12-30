@@ -55,6 +55,7 @@ window.addEventListener('hashchange',render)
 const taskKey = calendarKey
 function showTasks() {
   const tasks = loadCalendarTasks()
+  const shown = structuredClone(tasks)
   for (const task of tasks) {
     if ('owner' in task) {
       task.taken = Boolean(task.owner)
@@ -192,8 +193,7 @@ function showTasks() {
   el('#cancel-task').onclick = () => popup.close()
   form.elements.task.pattern = '.*\\S.*'
   function save() {
-    sessionStorage.setItem(taskKey, JSON.stringify(tasks))
-    sessionStorage.setItem(taskKey+'-pending','1')
+    saveCalendarEdit(shown,tasks)
     message.textContent='Saving…'
     syncCalendar()
     showTasks()
@@ -208,7 +208,7 @@ function showTasks() {
       return
     }
     const deadline = [due.getFullYear(),String(due.getMonth()+1).padStart(2,'0'),String(due.getDate()).padStart(2,'0')].join('-')
-    if (editing === null) tasks.push({name, company:company.value, due:deadline, done:false})
+    if (editing === null) tasks.push({id:'task-'+crypto.randomUUID(), name, company:company.value, due:deadline, done:false})
     else tasks[editing].due = deadline
     popup.close()
     save()

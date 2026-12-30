@@ -104,36 +104,6 @@
 #undated[aria-pressed=true]{background:#006d64;color:white}
 @media(max-width:850px){.task-heading{flex-wrap:wrap;row-gap:10px}#period{width:100%;order:3;margin:0}#period button{flex:auto;padding:10px 4px}}
 @media(max-width:470px){#period{display:grid;grid-template-columns:repeat(6,1fr)}#period button{grid-column:span 2}#period button:nth-child(n+4){grid-column:span 3}}
-#palette-toggle{position:absolute;right:24px;top:50%;transform:translateY(-50%);display:flex;gap:9px;align-items:center;background:#f7fbfa;border:1px solid #cde3df;color:#145650;padding:10px 13px;border-radius:10px;font:13px Inter,sans-serif;cursor:pointer}
-#palette-toggle span{display:flex;gap:3px}
-#palette-toggle i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #0001}
-#palette-toggle:hover,#palette-toggle[aria-expanded=true]{background:#e3f5f1}
-#palette-toggle:after,.colour-row:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 3px 0 4px}
-#palette-toggle[aria-expanded=true]:after,.colour-row[aria-expanded=true]:after{transform:rotate(225deg);margin-top:3px}
-#palette{position:fixed;inset:68px 24px auto auto;margin:0;padding:18px;width:min(348px,94vw);max-height:calc(100dvh - 84px);box-sizing:border-box;border:1px solid #d7e8e5;border-radius:16px;box-shadow:0 12px 44px #003e4026;background:white;color:#113f3c;font:15px Inter,sans-serif}
-#palette section{margin:14px 0;display:grid;gap:4px}
-#palette footer,.colour-row{display:flex;align-items:center;gap:12px}
-#palette footer{justify-content:space-between;border-top:1px solid #e3eeed;padding-top:14px}
-#palette .colour-row{width:100%;border:0;background:white;border-radius:9px;padding:11px 10px;color:#254a47;cursor:pointer;font:600 13px Inter,sans-serif}
-#palette .colour-row:hover,#palette .colour-row[aria-expanded=true]{background:#eef7f5}
-.colour-row i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 3px white,0 0 0 4px #dce9e7}
-.colour-row code{margin-left:auto;font:12px monospace;color:#57716f}
-#palette .choices{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:12px 8px}
-#palette .choices[hidden]{display:none}
-#palette .choices button{width:30px;height:30px;justify-self:center;border:none;border-radius:50%;cursor:pointer;background:var(--paint)}
-#palette .choices button[aria-pressed=true]{box-shadow:0 0 0 3px white,0 0 0 5px #007c71}
-#palette .editor{grid-column:1/-1;display:grid;gap:10px;background:#f4f8f7;border-radius:12px;padding:12px;margin:4px -6px 0;color:#365953;font-size:12px}
-.hex-line{display:flex;align-items:center;gap:8px;font-weight:600}
-.hex-line i{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 1px #0001}
-#palette .hex{margin-left:auto;width:84px;padding:7px 4px;border:1px solid #c7ded8;border-radius:7px;font:13px monospace;text-align:center;color:#154641}
-#palette .hex[aria-invalid=true]{border-color:#c44}
-#palette .editor label{display:grid;grid-template-columns:74px 1fr;align-items:center;min-height:21px}
-#palette input[type=range]{appearance:none;cursor:pointer;width:100%;min-width:0;margin:0;height:10px;border-radius:8px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);box-shadow:inset 0 0 0 1px #0001}
-#palette input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #175954;box-shadow:0 1px 4px #0003}
-#palette footer{position:sticky;bottom:-18px;background:white;padding-bottom:12px;margin-bottom:-12px}
-#reset-colours{cursor:pointer;background:none;border:none;color:#006c62;font:13px Inter,sans-serif}
-@media(max-width:850px){#palette-toggle b{display:none}#palette-toggle{right:12px;padding:10px}}
-@media(max-width:600px){#palette-toggle{top:26px}#palette{right:10px}}
 #view .task-copy{display:block;min-width:0;font-size:15px;line-height:1.4;font-weight:600;letter-spacing:-.015em;color:#163c3c;text-align:left}
 #view .task-copy .calendar-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;margin-top:7px;color:#536d71;font-size:12px;letter-spacing:0}
 .task-copy .calendar-meta>span{display:inline-flex;align-items:center;gap:5px;min-width:0}
@@ -148,7 +118,9 @@
 .cycle-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#315e59;font-size:13px}
 .cycle-bar select{border:1px solid #c1dcd7;background:white;border-radius:7px;font:600 13px Inter,sans-serif;color:#006c62;padding:6px}
 .cycle-bar span{font-size:12px}
-</style><link rel="stylesheet" href="css/search.css?v=toggle21"><link rel="stylesheet" href="/css/companies.css"><script src="/js/companies.js"></script></head>
+.cycle-bar .clash{flex:1 1 320px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff8e6;border:1px solid #ecd79c;border-radius:10px;padding:10px 12px;color:#6b4b00}
+.cycle-bar .clash span{flex:1 1 240px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+</style><link rel="stylesheet" href="css/palette.css"><link rel="stylesheet" href="css/search.css?v=toggle21"><link rel="stylesheet" href="/css/companies.css"><script src="/js/companies.js"></script></head>
 <body>
   <div class="app">
     <div class="main">
@@ -173,9 +145,9 @@
   </div>
 
   <div class="toast-stack" id="toasts" aria-live="polite"></div>
-  <script src="js/calendar.js?v=year31"></script><script src="js/annual.js"></script><script src="js/urgency.js"></script>
+  <script src="js/calendar.js?v=year31"></script><script src="js/merge.js?v=sync1"></script><script src="js/annual.js?v=both1"></script><script src="js/urgency.js"></script>
 <script src="js/glyph-topbar.js?v=near-pointer-3"></script>
   <script src="js/search.js?v=live33"></script>
-  <script src="js/app.js?v=group1"></script>
+  <script src="js/app.js?v=both1"></script>
 <script src="js/palette.js?v=group1"></script></body>
 </html>

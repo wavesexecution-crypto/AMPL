@@ -58,37 +58,121 @@ async function calendarRequest(data){
  if(result.error||!response.ok)throw Error()
  return result
 }
+const calendarReadOnly=['admin','pilot-admin'].includes(signedAccount)
+const pendingKey=calendarKey+'-pending',revisionKey=calendarKey+'-revision',baseKey=calendarKey+'-base',freshKey=calendarKey+'-fresh'
+const readTasks=key=>JSON.parse(sessionStorage.getItem(key)||'[]')
+const taskDialogOpen=()=>Boolean(document.querySelector('#task-dialog[open]'))
+function redrawCalendar(){
+ if(document.querySelector('#task-list'))showTasks()
+ if(document.querySelector('#records'))refresh()
+}
+// Called by the task page. shown is the list as this page last drew it, tasks is that list with the new edit.
+// Another tab or a sync may have moved the stored list on, so only this page's own change is applied to it.
+function saveCalendarEdit(shown,tasks){
+ const stored=readTasks(calendarKey)
+ const result=calendarMerge.rebase(shown,tasks,stored)
+ const pending=sessionStorage.getItem(pendingKey)
+ let base=pending?sessionStorage.getItem(baseKey)&&readTasks(baseKey):stored
+ if(base){
+  for(const {key} of result.clashes)base=calendarMerge.replace(base,key,calendarMerge.get(shown,key))
+  sessionStorage.setItem(baseKey,JSON.stringify(base))
+ }
+ sessionStorage.setItem(calendarKey,JSON.stringify(result.local))
+ sessionStorage.setItem(pendingKey,'1')
+ clashShown='' // The page replaces the message with Saving, so an open question must be drawn again.
+}
+function clearPending(){
+ for(const key of [pendingKey,baseKey,freshKey])sessionStorage.removeItem(key)
+}
+let clashShown=''
+function showClash(clashes){
+ const clash=clashes[0]
+ const label=clash?JSON.stringify([clash,clashes.length]):''
+ if(clash&&label===clashShown)return
+ clashShown=label
+ message.textContent=''
+ message.classList.toggle('clash',Boolean(clash))
+ if(!clash)return
+ const {key,mine,theirs}=clash,task=mine||theirs
+ const describe=t=>!t?'removed':[t.done?'completed':(t.taken ?? t.owner)?'taken over':'not taken over',t.due?'due '+t.due.split('-').reverse().join('-'):'no date',...(mine&&theirs&&(mine.company||'')!==(theirs.company||'')?[t.company||'no company']:[])].join(', ')
+ const text=document.createElement('span')
+ text.textContent='“'+task.name+'”'+(task.period?' ('+task.period+')':'')+' was also changed elsewhere. Your version: '+describe(mine)+'. Saved version: '+describe(theirs)+'.'+(clashes.length>1?' '+(clashes.length-1)+' more to check after this.':'')
+ message.append(text)
+ for(const [caption,keepMine] of [['Use mine',true],['Use theirs',false]]){
+  const button=document.createElement('button')
+  button.type='button';button.className='btn';button.textContent=caption
+  button.onclick=()=>{
+   // Accepting the saved version as the new base makes my version an ordinary edit again.
+   sessionStorage.setItem(baseKey,JSON.stringify(calendarMerge.replace(readTasks(baseKey),key,theirs)))
+   if(!keepMine)sessionStorage.setItem(calendarKey,JSON.stringify(calendarMerge.replace(readTasks(calendarKey),key,theirs)))
+   showClash([])
+   redrawCalendar()
+   message.textContent='Saving…'
+   syncCalendar()
+  }
+  message.append(button)
+ }
+ // The question sits at the top of the page. Bring it into view for someone further down.
+ if(!taskDialogOpen())message.scrollIntoView({block:'center'})
+}
+let syncAgain=false
 async function syncCalendar(){
- if(synchronising)return
+ if(synchronising){syncAgain=true;return}
  synchronising=true
- const pending=calendarKey+'-pending',rev=calendarKey+'-revision'
+ syncAgain=false
+ let retry=0
  try{
   const cloud=await calendarRequest({})
-  let value=sessionStorage.getItem(calendarKey)
-  const dirty=!['admin','pilot-admin'].includes(signedAccount) && sessionStorage.getItem(pending)
-  if(dirty && Number(sessionStorage.getItem(rev))!==cloud.revision){
-    message.textContent='Sync conflict · Local edits preserved'
-    return
-  }
-  if(dirty){
-    const tasks=JSON.parse(value)
-    const saved=await calendarRequest({tasks,revision:cloud.revision})
-    if(saved.conflict){setTimeout(syncCalendar,500);return}
-    sessionStorage.setItem(rev,saved.revision)
-    if(sessionStorage.getItem(calendarKey)!==value){setTimeout(syncCalendar,100);return}
-    sessionStorage.removeItem(pending)
-    sessionStorage.removeItem(calendarKey+'-fresh')
-  }else{
-    sessionStorage.setItem(rev,cloud.revision)
-    if(!document.querySelector('#task-dialog[open]') && JSON.stringify(cloud.tasks)!==value){
-      sessionStorage.setItem(calendarKey,JSON.stringify(cloud.tasks))
-      if(document.querySelector('#task-list'))showTasks()
-      if(document.querySelector('#records'))refresh()
+  const value=sessionStorage.getItem(calendarKey)
+  const dirty=!calendarReadOnly && sessionStorage.getItem(pendingKey)
+  if(!dirty){
+   if(!taskDialogOpen()){
+    sessionStorage.setItem(revisionKey,cloud.revision)
+    if(JSON.stringify(cloud.tasks)!==value){
+     sessionStorage.setItem(calendarKey,JSON.stringify(cloud.tasks))
+     redrawCalendar()
     }
+   }
+   showClash([])
+   message.textContent=''
+   return
   }
-  message.textContent=''
- }catch{message.textContent='Local copy · Sync pending'}
- finally{synchronising=false}
+  const mine=JSON.parse(value||'[]')
+  const base=sessionStorage.getItem(baseKey)?readTasks(baseKey)
+   :Number(sessionStorage.getItem(revisionKey))===cloud.revision?cloud.tasks
+   :calendarMerge.unknownBase(mine,cloud.tasks)
+  const result=calendarMerge.rebase(base,mine,cloud.tasks)
+  if(result.applied){
+   const saved=await calendarRequest({tasks:result.tasks,revision:cloud.revision})
+   if(saved.conflict){retry=500;return}
+   cloud.revision=saved.revision
+  }
+  // Another tab may have finished the same edits while this one was waiting.
+  if(!sessionStorage.getItem(pendingKey))return
+  sessionStorage.setItem(revisionKey,cloud.revision)
+  const edited=sessionStorage.getItem(calendarKey)!==value
+  if(edited||taskDialogOpen()){
+   // The page still shows my list. Keep it, and remember which parts of it are now saved.
+   if(!edited&&!result.clashes.length)clearPending()
+   else{
+    let settled=mine
+    for(const {key} of result.clashes)settled=calendarMerge.replace(settled,key,calendarMerge.get(result.base,key))
+    sessionStorage.setItem(baseKey,JSON.stringify(settled))
+   }
+   if(edited)retry=100
+  }else{
+   sessionStorage.setItem(calendarKey,JSON.stringify(result.local))
+   if(result.clashes.length)sessionStorage.setItem(baseKey,JSON.stringify(result.base))
+   else clearPending()
+   if(JSON.stringify(result.local)!==value)redrawCalendar()
+  }
+  showClash(result.clashes)
+  if(!result.clashes.length)message.textContent=edited?'Saving…':''
+ }catch{showClash([]);message.textContent='Local copy · Sync pending'}
+ finally{
+  synchronising=false
+  if(retry||syncAgain)setTimeout(syncCalendar,retry||50)
+ }
 }
 window.addEventListener('DOMContentLoaded',()=>{mountCalendar();syncCalendar()})
 setInterval(()=>{
