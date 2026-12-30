@@ -1,0 +1,82 @@
+name: ampl-lms
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --data-checksums
+    secrets: [db_admin_password, db_app_password]
+    configs:
+      - source: db_init
+        target: /docker-entrypoint-initdb.d/10-lms.sh
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+    read_only: true
+    tmpfs: [/tmp, /var/run/postgresql]
+    security_opt: ["no-new-privileges:true"]
+    networks: [data]            # internal network, no published port
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lms -d lms"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  app:
+    build: .
+    image: ampl-lms:${LMS_VERSION:-1}
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      LMS_DATABASE_URL: postgresql://lms@db:5432/lms
+      LMS_ENTITY: ${LMS_ENTITY:?set in .env}
+      LMS_LAYER: ${LMS_LAYER:?set in .env}
+      LMS_BRANCH: ${LMS_BRANCH:?set in .env}
+      LMS_HTTPS: "1"
+    secrets: [lms_secret, db_app_password, admin_password]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [data, web]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      app: {condition: service_healthy}
+    environment:
+      LMS_DOMAIN: ${LMS_DOMAIN:?set in .env}
+      LMS_TLS: ${LMS_TLS:?set in .env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    networks: [web, edge]
+networks:
+  data: {internal: true}
+  web: {internal: true}
+  edge: {}
+volumes:
+  dbdata:
+  caddydata:
+  caddyconfig:
+secrets:
+  lms_secret: {file: ./secrets/lms_secret}
+  db_admin_password: {file: ./secrets/db_admin_password}
+  db_app_password: {file: ./secrets/db_app_password}
+  admin_password: {file: ./secrets/admin_password}
+configs:
+  db_init:
+    content: |
+      #!/bin/sh
+      set -e
+      psql -v ON_ERROR_STOP=1 -v pw="$$(cat /run/secrets/db_app_password)" -U postgres <<'SQL'
+      CREATE ROLE lms LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'pw';
+      CREATE DATABASE lms OWNER lms;
+      REVOKE ALL ON DATABASE lms FROM PUBLIC;
+      SQL

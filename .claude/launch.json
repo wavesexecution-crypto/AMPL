@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ampl-lms-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["app.py", "--demo"],
+      "port": 8770
+    }
+  ]
+}

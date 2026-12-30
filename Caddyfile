@@ -1,0 +1,9 @@
+{$LMS_DOMAIN} {
+	tls {$LMS_TLS}
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 9MB
+	}
+	reverse_proxy app:8080
+}
